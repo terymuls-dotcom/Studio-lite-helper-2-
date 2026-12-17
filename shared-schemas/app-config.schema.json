@@ -1,0 +1,39 @@
+{
+  "$schema":"https://json-schema.org/draft/2020-12/schema",
+  "$id":"https://studio-lite-helper.invalid/schemas/app-config.schema.json",
+  "title":"Studio Lite Helper Core Configuration",
+  "type":"object",
+  "additionalProperties":false,
+  "required":["schemaVersion","appId","network","storage","features"],
+  "properties":{
+    "schemaVersion":{"const":1},
+    "appId":{"type":"string","minLength":1,"maxLength":80},
+    "network":{
+      "type":"object","additionalProperties":false,
+      "required":["companionEnabled","listenOnLan","port","requirePairing"],
+      "properties":{
+        "companionEnabled":{"type":"boolean"},
+        "listenOnLan":{"type":"boolean"},
+        "port":{"type":"integer","minimum":1,"maximum":65535},
+        "requirePairing":{"type":"boolean"}
+      },
+      "allOf":[{"if":{"properties":{"listenOnLan":{"const":true}},"required":["listenOnLan"]},"then":{"properties":{"requirePairing":{"const":true}}}}]
+    },
+    "storage":{
+      "type":"object","additionalProperties":false,
+      "required":["databaseFile","projectDirectory"],
+      "properties":{
+        "databaseFile":{"type":"string","minLength":1},
+        "projectDirectory":{"type":"string","minLength":1}
+      }
+    },
+    "features":{
+      "type":"object","additionalProperties":false,
+      "required":["experimentalFeatures","telemetryEnabled"],
+      "properties":{
+        "experimentalFeatures":{"type":"boolean"},
+        "telemetryEnabled":{"type":"boolean"}
+      }
+    }
+  }
+}
