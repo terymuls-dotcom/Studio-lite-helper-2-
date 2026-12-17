@@ -31,7 +31,7 @@
 | POST | /v1/mobile/approvals/{id}/approve | Bearer token | Approve pending proposal |
 | POST | /v1/mobile/approvals/{id}/reject | Bearer token | Reject pending proposal |
 
-Every request is bounded. Mobile pairing requires the explicit mobile client header. Disabling LAN mode clears all mobile grants.
+Every request is bounded. Mobile pairing requires the explicit mobile client header. Disabling LAN mode clears all mobile grants. A connected mobile client can revoke its own grant through `/v1/mobile/revoke`.
 
 ## Preview/apply lifecycle
 
