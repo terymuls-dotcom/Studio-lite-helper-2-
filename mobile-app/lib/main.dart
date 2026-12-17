@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'src/local_cache.dart';
 import 'src/ai_handoff_screen.dart';
+import 'src/studio_lite_bridge_screen.dart';
 import 'src/skill_library_screen.dart';
 import 'src/studio_lite_workspace_screen.dart';
 
@@ -58,6 +59,7 @@ class _HelperHomeState extends State<HelperHome> {
       StudioLiteWorkspaceScreen(cache: widget.cache),
       const SkillLibraryScreen(),
       const AiHandoffScreen(),
+      const StudioLiteBridgeScreen(),
     ];
     return LayoutBuilder(builder: (context, constraints) {
       final wide = constraints.maxWidth >= 760;
@@ -73,6 +75,7 @@ class _HelperHomeState extends State<HelperHome> {
                   NavigationRailDestination(icon: Icon(Icons.sports_esports_outlined), selectedIcon: Icon(Icons.sports_esports), label: Text('Studio Lite')),
                   NavigationRailDestination(icon: Icon(Icons.auto_awesome_outlined), selectedIcon: Icon(Icons.auto_awesome), label: Text('Skills')),
                   NavigationRailDestination(icon: Icon(Icons.hub_outlined), selectedIcon: Icon(Icons.hub), label: Text('AI Handoff')),
+                  NavigationRailDestination(icon: Icon(Icons.extension_outlined), selectedIcon: Icon(Icons.extension), label: Text('Bridge')),
                 ],
               ),
             Expanded(child: Column(children: [
@@ -107,6 +110,7 @@ class _HelperHomeState extends State<HelperHome> {
             NavigationDestination(icon: Icon(Icons.sports_esports_outlined), selectedIcon: Icon(Icons.sports_esports), label: 'Studio Lite'),
             NavigationDestination(icon: Icon(Icons.auto_awesome_outlined), selectedIcon: Icon(Icons.auto_awesome), label: 'Skills'),
             NavigationDestination(icon: Icon(Icons.hub_outlined), selectedIcon: Icon(Icons.hub), label: 'AI Handoff'),
+            NavigationDestination(icon: Icon(Icons.extension_outlined), selectedIcon: Icon(Icons.extension), label: 'Bridge'),
           ],
         ),
       );
