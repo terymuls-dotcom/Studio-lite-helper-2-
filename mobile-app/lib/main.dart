@@ -155,6 +155,14 @@ class _CompanionHomeState extends State<CompanionHome> {
   }
 
   Future<void> _disconnect() async {
+    final api = _api;
+    if (api != null && !_offline) {
+      try {
+        await api.revokeDevice();
+      } catch (error) {
+        _showMessage('Could not revoke the desktop grant while offline: $error');
+      }
+    }
     await _secureStorage.delete(key: 'desktop_pairing_v1');
     setState(() {
       _credentials = null;
