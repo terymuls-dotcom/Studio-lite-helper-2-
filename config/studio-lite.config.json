@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "appId": "studio-lite-helper",
+  "network": {
+    "companionEnabled": false,
+    "listenOnLan": false,
+    "port": 43821,
+    "requirePairing": true
+  },
+  "storage": {
+    "databaseFile": "studio-lite.sqlite3",
+    "projectDirectory": "projects"
+  },
+  "features": {
+    "experimentalFeatures": false,
+    "telemetryEnabled": false
+  }
+}
