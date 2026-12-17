@@ -5,12 +5,22 @@ import 'src/ai_handoff_screen.dart';
 import 'src/studio_lite_bridge_screen.dart';
 import 'src/skill_library_screen.dart';
 import 'src/studio_lite_workspace_screen.dart';
+import 'src/floating_assistant.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final cache = LocalCache();
   await cache.open();
   runApp(StudioLiteApp(cache: cache));
+}
+
+@pragma('vm:entry-point')
+void overlayMain() {
+  WidgetsFlutterBinding.ensureInitialized();
+  runApp(const MaterialApp(
+    debugShowCheckedModeBanner: false,
+    home: FloatingAssistantOverlay(),
+  ));
 }
 
 class StudioLiteApp extends StatelessWidget {
@@ -53,6 +63,73 @@ class HelperHome extends StatefulWidget {
 class _HelperHomeState extends State<HelperHome> {
   int _selectedIndex = 0;
 
+  Future<void> _showFloatingAssistantControls() async {
+    await showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      backgroundColor: const Color(0xFF131D2D),
+      builder: (sheetContext) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text('Floating assistant',
+                  style: TextStyle(fontSize: 19, fontWeight: FontWeight.w800)),
+              const SizedBox(height: 8),
+              const Text(
+                'Show a small, draggable Studio Lite Helper shortcut over other apps. Android will ask you to grant this permission in Settings.',
+                style: TextStyle(color: Colors.white70),
+              ),
+              const SizedBox(height: 16),
+              FilledButton.icon(
+                onPressed: () async {
+                  final granted = await FloatingAssistantOverlayController.requestPermission();
+                  if (!sheetContext.mounted) return;
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(content: Text(granted ? 'Overlay permission granted.' : 'Overlay permission was not granted.')),
+                  );
+                },
+                icon: const Icon(Icons.security),
+                label: const Text('Grant display-over-apps permission'),
+              ),
+              const SizedBox(height: 8),
+              OutlinedButton.icon(
+                onPressed: () async {
+                  final granted = await FloatingAssistantOverlayController.hasPermission();
+                  if (!granted) {
+                    if (!sheetContext.mounted) return;
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(content: Text('Grant overlay permission first.')),
+                    );
+                    return;
+                  }
+                  await FloatingAssistantOverlayController.show();
+                  if (sheetContext.mounted) Navigator.pop(sheetContext);
+                },
+                icon: const Icon(Icons.picture_in_picture_alt),
+                label: const Text('Start floating assistant'),
+              ),
+              TextButton.icon(
+                onPressed: () async {
+                  await FloatingAssistantOverlayController.close();
+                  if (sheetContext.mounted) Navigator.pop(sheetContext);
+                },
+                icon: const Icon(Icons.stop_circle_outlined),
+                label: const Text('Stop floating assistant'),
+              ),
+              const Text(
+                'The floating shortcut does not read other apps or control Roblox. You choose when to open it and what to copy.',
+                style: TextStyle(fontSize: 12, color: Colors.white54),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final pages = [
@@ -80,7 +157,7 @@ class _HelperHomeState extends State<HelperHome> {
               ),
             Expanded(child: Column(children: [
               Padding(
-                padding: const EdgeInsets.fromLTRB(18, 15, 18, 12),
+                padding: const EdgeInsets.fromLTRB(18, 15, 10, 12),
                 child: Row(children: [
                   Container(
                     width: 38,
@@ -94,6 +171,11 @@ class _HelperHomeState extends State<HelperHome> {
                     Text('Studio Lite Helper', style: TextStyle(fontWeight: FontWeight.w800)),
                     Text('Made for the Studio Lite Roblox game', style: TextStyle(fontSize: 11, color: Colors.white54)),
                   ])),
+                  IconButton(
+                    tooltip: 'Floating assistant',
+                    onPressed: _showFloatingAssistantControls,
+                    icon: const Icon(Icons.picture_in_picture_alt),
+                  ),
                 ]),
               ),
               Expanded(child: AnimatedSwitcher(
