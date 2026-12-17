@@ -1,5 +1,5 @@
 name: studio_lite_mobile
-description: Studio Lite Helper mobile companion for Roblox project inspection and review.
+description: Mobile Luau workspace for the Studio Lite Roblox experience.
 publish_to: "none"
 version: 0.2.0+2
 
@@ -9,8 +9,6 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  crypto: ^3.0.6
-  flutter_secure_storage: ^10.0.0
   path: ^1.9.1
   sqflite: ^2.4.2
 
