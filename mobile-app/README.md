@@ -22,11 +22,16 @@ The helper does not automate taps inside Roblox, inject code, inspect another ap
 - Offline draft persistence using SQLite.
 - Built-in skill catalog for scripting, modeling, GUI and animation planning.
 - Explicit instructions for transferring code into the Studio Lite experience.
+- Studio Lite Bridge tab that exports a validated JSON package for the in-game LocalScript prototype.
 
 
 ## AI app handoff
 
 The AI Handoff tab uses the Android/iOS system share sheet to send a prepared prompt to a compatible installed app. It does not require an AI API key or hardcode a provider. Users choose the receiving app in the operating-system share UI, then copy the response in that app and import it from the clipboard in Studio Lite Helper. The app cannot read another app's private screen or automatically fetch its response. Review generated code before transferring it into Studio Lite.
+
+## Studio Lite bridge prototype
+
+The Bridge tab currently exports one validated `create_part` operation as JSON. Copy it into the in-game bridge LocalScript panel. The LocalScript validates the whole package before creating parts in the running session. This is a manual clipboard handoff, not live communication; runtime-created parts are not saved back into the editable place automatically.
 
 ## What is not supported
 
