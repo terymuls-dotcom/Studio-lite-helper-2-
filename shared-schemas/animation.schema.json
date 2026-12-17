@@ -1,0 +1,16 @@
+{
+ "$schema":"https://json-schema.org/draft/2020-12/schema",
+ "title":"Studio Lite Animation Clip","type":"object","additionalProperties":false,
+ "required":["schemaVersion","name","fps","durationFrames","rigType","tracks"],
+ "properties":{
+  "schemaVersion":{"const":1},"name":{"type":"string","minLength":1,"maxLength":120},
+  "fps":{"type":"integer","enum":[15,24,30,60]},"durationFrames":{"type":"integer","minimum":1,"maximum":36000},
+  "rigType":{"enum":["R6","R15","CUSTOM"]},
+  "tracks":{"type":"array","items":{"type":"object","required":["joint","keys"],"properties":{
+   "joint":{"type":"string"},"keys":{"type":"array","items":{"type":"object","required":["frame","position","rotation"],"properties":{
+    "frame":{"type":"integer","minimum":0},"position":{"type":"array","items":{"type":"number"},"minItems":3,"maxItems":3},
+    "rotation":{"type":"array","items":{"type":"number"},"minItems":4,"maxItems":4}
+   }}}
+  }}}
+ }
+}
