@@ -1,8 +1,10 @@
 import tempfile
 import unittest
 from pathlib import Path
+import sys
 
-from queue_lock_manager import QueueLockManager, LockLost
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from lock_manager import QueueLockManager, LockLost
 
 class QueueLockTests(unittest.TestCase):
     def setUp(self):
