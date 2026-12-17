@@ -25,6 +25,7 @@
 | Method | Path | Authentication | Purpose |
 |---|---|---|---|
 | POST | /v1/mobile/pair | One-time pairing code | Pair a device and issue bearer token |
+| POST | /v1/mobile/revoke | Bearer token | Revoke the calling device's own grant |
 | GET | /v1/mobile/status | Bearer token | Studio status, pending previews and recent logs |
 | GET | /v1/mobile/snapshot | Bearer token | Latest DataModel snapshot |
 | POST | /v1/mobile/approvals/{id}/approve | Bearer token | Approve pending proposal |
@@ -66,6 +67,6 @@ Instance paths are arrays of \`{name, className, ordinal}\`; ordinal distinguish
 - Snapshot is bounded; no unbounded DataModel traversal.
 - Stage 2 uses polling and heartbeat, not a permanently streamed live hierarchy.
 - Script transfer is explicit and selected by the user.
-- Mobile approvals are permissioned by active paired token, but fine-grained per-action scopes are not yet implemented.
+- Mobile approvals are permissioned by an active paired token. A paired device can revoke its own grant; disabling LAN mode revokes all grants. Fine-grained per-action scopes are not yet implemented.
 - TLS uses a self-signed certificate with explicit fingerprint pinning, not a public CA certificate.
 - Plugin token rotates on desktop process restart; desktop UI displays the current token.
