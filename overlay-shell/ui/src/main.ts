@@ -1,5 +1,5 @@
 import { invoke } from "@tauri-apps/api/core";
-import { availableMonitors, getCurrentWindow, LogicalSize } from "@tauri-apps/api/window";
+import { availableMonitors, getCurrentWindow } from "@tauri-apps/api/window";
 import { PhysicalPosition } from "@tauri-apps/api/dpi";
 import { register, unregister } from "@tauri-apps/plugin-global-shortcut";
 import "./style.css";
@@ -335,7 +335,7 @@ let snapInProgress = false;
 void appWindow.onMoved(async ({ payload }) => {
   if (snapInProgress) return;
   try {
-    const monitors = await appWindow.availableMonitors();
+    const monitors = await availableMonitors();
     const size = await appWindow.outerSize();
     const monitor = monitors.find((item) =>
       payload.x >= item.position.x && payload.x < item.position.x + item.size.width &&
