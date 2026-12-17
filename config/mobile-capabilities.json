@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "platforms": {
+    "android": {"overlay":"permission-gated-and-user-enabled","backgroundExecution":"os-managed-and-limited","desktopCompanion":true,"directRobloxStudioControl":false},
+    "ios": {"systemWideOverlay":false,"widgetsAndShareExtensions":"supported-where-implemented","backgroundExecution":"os-managed-and-limited","desktopCompanion":true,"directRobloxStudioControl":false},
+    "ipados": {"systemWideOverlay":false,"multitaskingWorkspace":"planned","desktopCompanion":true,"directRobloxStudioControl":false}
+  }
+}
