@@ -3,14 +3,14 @@
 use std::{
     collections::{BTreeMap, VecDeque},
     fs,
-    net::{SocketAddr, TcpListener},
+    net::TcpListener,
     path::{Path, PathBuf},
     sync::{Arc, Mutex},
     time::{SystemTime, UNIX_EPOCH},
 };
 
 use axum::{
-    extract::{Path as AxumPath, State},
+    extract::{DefaultBodyLimit, Path as AxumPath, State},
     http::{HeaderMap, StatusCode},
     response::{IntoResponse, Response},
     routing::{get, post},
@@ -76,9 +76,19 @@ pub struct BridgeInfo {
     pub lan_port: u16,
     pub pairing_code: Option<String>,
     pub certificate_sha256: Option<String>,
+    pub paired_devices: Vec<PairedDeviceInfo>,
     pub lan_addresses: Vec<String>,
     pub emergency_stop: bool,
     pub last_error: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct PairedDeviceInfo {
+    pub device_id: String,
+    pub device_name: String,
+    pub platform: String,
+    pub paired_at_unix: u64,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -371,10 +381,16 @@ impl BridgeRuntime {
                 .filter(|preview| preview.status == "pending" || preview.status == "approved")
                 .count(),
             lan_enabled: data.lan_enabled,
-            lan_endpoint: format!("https://<desktop-lan-ip>:{LAN_ADDR}"),
+            lan_endpoint: "https://<desktop-lan-ip>:43822".into(),
             lan_port: 43822,
             pairing_code: data.lan_enabled.then(|| data.pairing_code.clone()),
             certificate_sha256: data.certificate_sha256.clone(),
+            paired_devices: data.mobile_devices.iter().map(|(id, grant)| PairedDeviceInfo {
+                device_id: id.clone(),
+                device_name: grant.device_name.clone(),
+                platform: grant.platform.clone(),
+                paired_at_unix: grant.paired_at_unix,
+            }).collect(),
             lan_addresses,
             emergency_stop: data.emergency_stop,
             last_error: data.last_error.clone(),
@@ -400,7 +416,8 @@ impl BridgeRuntime {
             .route("/v1/plugin/selected-script", post(plugin_selected_script))
             .route("/v1/plugin/approved", get(plugin_approved))
             .route("/v1/plugin/complete/{id}", post(plugin_complete))
-            .with_state(self.clone());
+            .with_state(self.clone())
+            .layer(DefaultBodyLimit::max(MAX_BODY_BYTES));
 
         if mobile {
             app = app
