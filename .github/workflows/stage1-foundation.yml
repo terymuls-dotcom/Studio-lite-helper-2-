@@ -1,0 +1,44 @@
+name: Stage 1 foundation checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  rust:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - name: Format
+        run: cargo fmt --all -- --check
+      - name: Clippy
+        run: cargo clippy --workspace --all-targets -- -D warnings
+      - name: Unit tests
+        run: cargo test --workspace
+
+  contract-files:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate JSON syntax
+        run: |
+          python -m json.tool config/studio-lite.config.json > /dev/null
+          python -m json.tool config/ai-apps.manifest.json > /dev/null
+          python -m json.tool config/keybinds.json > /dev/null
+          python -m json.tool config/mobile-capabilities.json > /dev/null
+          python -m json.tool config/sync.config.json > /dev/null
+          python -m json.tool shared-schemas/project.schema.json > /dev/null
+          python -m json.tool shared-schemas/protocol-envelope.schema.json > /dev/null
+      - name: Apply SQLite baseline migration
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y sqlite3
+          sqlite3 :memory: < state-store/migrations/0001_initial.sql
