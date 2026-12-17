@@ -58,6 +58,9 @@ jobs:
       - name: Generate native Android and iOS runners
         working-directory: mobile-app
         run: flutter create --platforms=android,ios --project-name studio_lite_mobile --org com.studiolitehelper .
+      - name: Remove generated placeholder widget test
+        working-directory: mobile-app
+        run: rm -f test/widget_test.dart
       - name: Resolve Flutter packages
         working-directory: mobile-app
         run: flutter pub get
