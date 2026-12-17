@@ -27,7 +27,8 @@ class CompanionApi {
   }
 
   Future<Map<String, dynamic>?> getSnapshot() async {
-    return _request('GET', '/v1/mobile/snapshot', authenticated: true);
+    final result = await _request('GET', '/v1/mobile/snapshot', authenticated: true);
+    return result.isEmpty ? null : result;
   }
 
   Future<void> reviewPreview(String id, {required bool approve}) async {
@@ -45,7 +46,6 @@ class CompanionApi {
     String path, {
     required bool authenticated,
     Map<String, dynamic>? body,
-    bool pairing = false,
   }) async {
     final uri = Uri(
       scheme: 'https',
@@ -69,7 +69,7 @@ class CompanionApi {
     if (response.statusCode == HttpStatus.noContent) return <String, dynamic>{};
     if (response.statusCode < 200 || response.statusCode >= 300) {
       throw HttpException(
-        'Companion returned HTTP ${response.statusCode}: ${text.substring(0, text.length.clamp(0, 300))}',
+        'Companion returned HTTP ${response.statusCode}: ${text.substring(0, text.length.clamp(0, 300).toInt())}',
         uri: uri,
       );
     }
@@ -118,7 +118,6 @@ class CompanionApi {
           'deviceName': deviceName,
           'platform': platform,
         },
-        pairing: true,
       );
       final returnedFingerprint = (result['certificateSha256'] as String? ?? '').toLowerCase();
       if (returnedFingerprint != normalizedFingerprint) {
