@@ -24,6 +24,16 @@ CREATE TABLE IF NOT EXISTS devices (
   last_seen_at TEXT
 );
 
+CREATE TABLE IF NOT EXISTS project_revisions (
+  project_id TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+  revision INTEGER NOT NULL CHECK(revision >= 0),
+  descriptor_json TEXT NOT NULL,
+  change_summary TEXT NOT NULL,
+  actor_device_id TEXT REFERENCES devices(id),
+  created_at TEXT NOT NULL,
+  PRIMARY KEY(project_id, revision)
+);
+
 CREATE TABLE IF NOT EXISTS pairings (
   id TEXT PRIMARY KEY NOT NULL,
   device_id TEXT NOT NULL REFERENCES devices(id) ON DELETE CASCADE,
