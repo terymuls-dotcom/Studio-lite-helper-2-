@@ -1,5 +1,6 @@
 import { invoke } from "@tauri-apps/api/core";
 import { getCurrentWindow, LogicalSize } from "@tauri-apps/api/window";
+import { PhysicalPosition } from "@tauri-apps/api/dpi";
 import { register, unregister } from "@tauri-apps/plugin-global-shortcut";
 import "./style.css";
 
@@ -18,6 +19,7 @@ type BridgeInfo = {
   pairingCode?: string | null;
   certificateSha256?: string | null;
   lanAddresses: string[];
+  pairedDevices: Array<{ deviceId: string; deviceName: string; platform: string; pairedAtUnix: number }>;
   emergencyStop: boolean;
   lastError?: string | null;
 };
@@ -120,7 +122,9 @@ async function refresh(): Promise<void> {
       : "Roblox Studio plugin not connected";
     el("#pending-status").textContent = `${previews.length} pending`;
     el("#clock-state").textContent = info.lanEnabled ? "LAN pairing enabled" : "Local-only mode";
-    render();
+    const focused = document.activeElement as HTMLElement | null;
+    const editing = focused !== null && (focused.tagName === "INPUT" || focused.tagName === "TEXTAREA");
+    if (!editing) render();
   } catch (error) {
     setNotice(`Desktop service error: ${String(error)}`, true);
   }
@@ -267,6 +271,7 @@ function render(): void {
     el<HTMLInputElement>("#opacity").addEventListener("input", (event) => {
       opacity = Number((event.target as HTMLInputElement).value);
       document.documentElement.style.setProperty("--panel-opacity", String(opacity));
+      el("#shell").style.opacity = String(opacity);
     });
     el("#monitors").addEventListener("click", async () => {
       const monitors = await appWindow.availableMonitors();
@@ -324,6 +329,40 @@ async function setupHotkeys(): Promise<void> {
 void setupHotkeys().catch((error) => console.error("Hotkey setup failed", error));
 void refresh();
 refreshTimer = window.setInterval(() => void refresh(), 2500);
+
+let snapInProgress = false;
+void appWindow.onMoved(async ({ payload }) => {
+  if (snapInProgress) return;
+  try {
+    const monitors = await appWindow.availableMonitors();
+    const size = await appWindow.outerSize();
+    const monitor = monitors.find((item) =>
+      payload.x >= item.position.x && payload.x < item.position.x + item.size.width &&
+      payload.y >= item.position.y && payload.y < item.position.y + item.size.height
+    );
+    if (!monitor) return;
+    const left = monitor.position.x;
+    const top = monitor.position.y;
+    const right = left + monitor.size.width - size.width;
+    const bottom = top + monitor.size.height - size.height;
+    let x = payload.x;
+    let y = payload.y;
+    const threshold = 18;
+    if (Math.abs(x - left) <= threshold) x = left;
+    else if (Math.abs(x - right) <= threshold) x = right;
+    if (Math.abs(y - top) <= threshold) y = top;
+    else if (Math.abs(y - bottom) <= threshold) y = bottom;
+    if (x !== payload.x || y !== payload.y) {
+      snapInProgress = true;
+      await appWindow.setPosition(new PhysicalPosition(x, y));
+      snapInProgress = false;
+    }
+  } catch (error) {
+    snapInProgress = false;
+    console.warn("Edge snap unavailable on this platform", error);
+  }
+});
+
 window.addEventListener("beforeunload", () => {
   if (refreshTimer !== undefined) window.clearInterval(refreshTimer);
   void unregister("CommandOrControl+Shift+Space");
