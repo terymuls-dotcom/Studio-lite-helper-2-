@@ -1,0 +1,25 @@
+name: All-stage catalog integrity
+
+on:
+  push:
+    branches: [all-stages-implementation]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  skill-catalog:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Generate and verify exactly 900 skills
+        run: python -m unittest tests/test_skill_catalog.py -v
+      - name: Ensure generated catalog is deterministic
+        run: |
+          python skills-registry-900/generate_catalog.py
+          git diff --exit-code -- skills-registry-900/generated
