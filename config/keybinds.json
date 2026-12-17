@@ -1,0 +1,7 @@
+{
+  "schemaVersion": 1,
+  "bindings": [
+    {"id":"toggle-panel","description":"Show or hide the desktop helper panel","default":{"windows":"Ctrl+Shift+Space","macos":"Cmd+Shift+Space"},"enabled":false,"stage":2},
+    {"id":"emergency-stop","description":"Request cancellation of active helper work","default":{"windows":"Ctrl+Shift+Escape","macos":"Cmd+Shift+Escape"},"enabled":false,"stage":2}
+  ]
+}
