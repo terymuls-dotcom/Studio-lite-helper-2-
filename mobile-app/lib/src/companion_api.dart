@@ -31,6 +31,15 @@ class CompanionApi {
     return result.isEmpty ? null : result;
   }
 
+  Future<void> revokeDevice() async {
+    await _request(
+      'POST',
+      '/v1/mobile/revoke',
+      authenticated: true,
+      body: const <String, dynamic>{},
+    );
+  }
+
   Future<void> reviewPreview(String id, {required bool approve}) async {
     final action = approve ? 'approve' : 'reject';
     await _request(
