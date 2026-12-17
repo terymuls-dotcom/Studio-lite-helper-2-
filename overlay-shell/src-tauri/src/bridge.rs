@@ -413,7 +413,7 @@ impl BridgeRuntime {
             .route("/v1/plugin/selected-script", post(plugin_selected_script))
             .route("/v1/plugin/approved", get(plugin_approved))
             .route("/v1/plugin/complete/{id}", post(plugin_complete))
-            .with_state(self.clone())
+            .with_state::<()>(self.clone())
             .layer(DefaultBodyLimit::max(MAX_BODY_BYTES));
 
         if mobile {
