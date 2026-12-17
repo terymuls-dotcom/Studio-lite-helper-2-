@@ -58,6 +58,10 @@ struct BridgeData {
     certificate_sha256: Option<String>,
     emergency_stop: bool,
     last_error: Option<String>,
+    plugin_rate_window: u64,
+    plugin_requests_in_window: u32,
+    mobile_rate_window: u64,
+    mobile_requests_in_window: u32,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -100,7 +104,7 @@ pub struct PathSegment {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
-#[serde(tag = "kind", rename_all = "snake_case")]
+#[serde(tag = "kind", rename_all = "snake_case", rename_all_fields = "camelCase")]
 pub enum PluginOperation {
     CreateInstance {
         parent_path: Vec<PathSegment>,
@@ -293,13 +297,6 @@ struct SelectedScriptPayload {
     class_name: String,
     path: Vec<PathSegment>,
     source: String,
-}
-
-#[derive(Debug, Deserialize)]
-#[serde(rename_all = "camelCase")]
-struct PreviewPayload {
-    summary: String,
-    operations: Vec<PluginOperation>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -595,7 +592,20 @@ impl BridgeRuntime {
     fn plugin_authorized(&self, headers: &HeaderMap) -> bool {
         let Some(header) = headers.get("x-studio-lite-token") else { return false; };
         let Ok(value) = header.to_str() else { return false; };
-        constant_time_equal(value, &self.plugin_token)
+        if !constant_time_equal(value, &self.plugin_token) {
+            return false;
+        }
+        let Ok(mut data) = self.data.lock() else { return false; };
+        let now = now_unix();
+        if now.saturating_sub(data.plugin_rate_window) >= 60 {
+            data.plugin_rate_window = now;
+            data.plugin_requests_in_window = 0;
+        }
+        if data.plugin_requests_in_window >= 300 {
+            return false;
+        }
+        data.plugin_requests_in_window += 1;
+        true
     }
 
     fn mobile_authorized(&self, headers: &HeaderMap) -> bool {
@@ -603,8 +613,22 @@ impl BridgeRuntime {
             return false;
         };
         let Some(token) = value.strip_prefix("Bearer ") else { return false; };
-        let Ok(data) = self.data.lock() else { return false; };
-        data.mobile_devices.values().any(|grant| constant_time_equal(token, &grant.token))
+        let Ok(mut data) = self.data.lock() else { return false; };
+        let valid = data.mobile_devices.values()
+            .any(|grant| constant_time_equal(token, &grant.token));
+        if !valid {
+            return false;
+        }
+        let now = now_unix();
+        if now.saturating_sub(data.mobile_rate_window) >= 60 {
+            data.mobile_rate_window = now;
+            data.mobile_requests_in_window = 0;
+        }
+        if data.mobile_requests_in_window >= 180 {
+            return false;
+        }
+        data.mobile_requests_in_window += 1;
+        true
     }
 }
 
