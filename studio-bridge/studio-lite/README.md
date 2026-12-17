@@ -8,6 +8,12 @@ Roblox's documented `plugin:CreateToolbar()`, `PluginToolbarButton`, `DockWidget
 
 The supported baseline for this companion is an ordinary in-game `ScreenGui` with a `LocalScript` (for the mobile-facing controls) and ordinary Luau scripts for project content. Install the GUI into the user's own Studio Lite project through its Explorer/script editor. This is a **plugin-style in-game tool**, not a Roblox-installed desktop plugin.
 
+## In-game bridge prototype
+
+A separate prototype is now available in [`StudioLiteHelperBridge.client.lua`](./StudioLiteHelperBridge.client.lua), with setup and package details in [`BRIDGE-PROTOTYPE.md`](./BRIDGE-PROTOTYPE.md). It runs as an ordinary LocalScript and accepts a small, validated JSON package pasted by the user. It currently creates basic Parts in the running session only. It is not a direct phone-to-game connection and does not save edits into the place file.
+
+The desktop plugin under `studio-bridge/plugin/Main.plugin.lua` is a separate target and must not be installed or described as a Studio Lite plugin.
+
 ## Current scope
 
 - Mobile-friendly in-game helper panel.
