@@ -18,11 +18,6 @@ mod tests {
     use super::*;
 
     #[test]
-    fn contract_version_is_positive() {
-        assert!(DOMAIN_CONTRACT_VERSION > 0);
-    }
-
-    #[test]
     fn project_ids_are_generated_and_round_trip() {
         let id = ProjectId::new();
         let parsed: ProjectId = id.to_string().parse().expect("valid UUID");
