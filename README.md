@@ -4,10 +4,10 @@ A mobile-first Roblox development workspace for Android and iOS. The Flutter mob
 
 ## Delivery gates
 
-This repository is developed in nine explicit stages. **Only Stage 1 is currently authorized.**
+This repository is developed in nine explicit stages. **Stages 1 and 2 are authorized. Stages 3–9 remain gated.**
 
 - [x] Stage 1 — architecture and cross-platform foundation
-- [ ] Stage 2 — primary Android/iOS app shell, touch-first workspace and optional Studio bridge
+- [~] Stage 2 — primary Android/iOS app shell, touch-first workspace and optional Studio bridge
 - [ ] Stage 3 — 3D modeling and animation workspace
 - [ ] Stage 4 — exactly 900 built-in executable skills
 - [ ] Stage 5 — native AI client adapters
