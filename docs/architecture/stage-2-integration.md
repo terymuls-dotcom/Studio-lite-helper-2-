@@ -1,12 +1,28 @@
-# Stage 2 integration contract
+# Stage 2 integration contract — mobile-first product
+
+## Product priority
+
+The Flutter app for Android and iOS is the primary Studio Lite Helper product. It must be independently launchable and useful without a desktop computer. Local project metadata, user drafts, preferences, navigation and offline cache are mobile-owned.
+
+The Tauri/Rust desktop process and Roblox Studio plugin in this repository are an **optional integration service**, not a prerequisite for using the mobile app. They exist only for workflows that require the desktop-only Roblox Studio application. iOS and Android do not directly run or control Roblox Studio.
 
 ## Components
-1. Tauri desktop host: owns loopback plugin bridge, optional TLS LAN bridge, review UI and OS window actions.
-2. Flutter mobile app: owns local SQLite cache, secure token storage and touch navigation.
-3. Roblox Studio plugin: collects explicitly requested Studio data and applies reviewed typed operations.
-4. Rust/JSON boundary: versioned HTTP payloads and explicit operation shapes.
 
-## Endpoints
+1. **Primary mobile app:** Flutter UI, local SQLite project store/cache, secure credential storage and touch-first workflows.
+2. **Optional desktop bridge:** Tauri/Rust host with loopback Studio plugin API and user-enabled TLS LAN endpoint.
+3. **Roblox Studio plugin:** reads explicitly requested Studio data and applies only reviewed typed operations through supported plugin APIs.
+4. **Shared contract boundary:** versioned JSON payloads validated by both mobile and desktop.
+
+## Mobile-first behavior
+
+- On first launch, show a usable local workspace; do not block on desktop pairing.
+- Project creation, project switching, local notes/drafts, app settings and offline state must work locally.
+- A disconnected desktop shows a clear "Optional desktop unavailable" state; it must not disable mobile project work.
+- Live Studio hierarchy, selected Studio script capture, playtest logs and approved Studio mutations require the optional desktop bridge.
+- Privileged desktop requests require paired identity and desktop-side authorization. A phone cannot bypass desktop policy.
+- On iPhone/iPad, no unrestricted system-wide overlay is promised. Android overlay support is optional and permission-gated.
+
+## Optional desktop bridge endpoints
 
 ### Loopback plugin endpoints (127.0.0.1:43821)
 
@@ -35,38 +51,40 @@ Every request is bounded. Mobile pairing requires the explicit mobile client hea
 
 ## Preview/apply lifecycle
 
-\`\`\`text
-Draft request
-  -> typed operation validation
+```text
+Mobile or desktop user drafts a typed proposal
+  -> desktop validates the supported Studio operation
   -> PENDING preview
-  -> desktop/mobile user review
+  -> user reviews the diff in mobile or desktop UI
   -> APPROVED
   -> Studio plugin fetches approved operation batch
   -> ChangeHistoryService recording begins
   -> apply validated operations
   -> COMMIT recording on success / CANCEL recording on failure
   -> completion callback
-\`\`\`
+```
 
-The plugin is the only component applying Studio mutations. It uses a fixed operation allow-list and does not evaluate downloaded Luau.
+The Studio plugin is the only component applying live Studio mutations. It uses a fixed operation allow-list and never evaluates downloaded Luau.
 
 ## Operation contract
 
-Operation objects use a discriminated \`kind\` field:
-- \`create_instance\`
-- \`destroy_instance\`
-- \`set_property\`
-- \`set_attribute\`
-- \`add_tag\`
-- \`remove_tag\`
-- \`update_script_source\`
+Operation objects use a discriminated `kind` field:
+- `create_instance`
+- `destroy_instance`
+- `set_property`
+- `set_attribute`
+- `add_tag`
+- `remove_tag`
+- `update_script_source`
 
-Instance paths are arrays of \`{name, className, ordinal}\`; ordinal distinguishes same-name/same-class siblings. Desktop validates path depth, name size, class/property allow-lists, scalar attribute values and source size. Plugin resolves each path again immediately before mutation.
+Instance paths are arrays of `{name, className, ordinal}`; ordinal distinguishes same-name/same-class siblings. Desktop validates path depth, name size, class/property allow-lists, scalar attribute values and source size. Plugin resolves each path again immediately before mutation.
 
 ## Deliberate limitations
+
 - Snapshot is bounded; no unbounded DataModel traversal.
 - Stage 2 uses polling and heartbeat, not a permanently streamed live hierarchy.
 - Script transfer is explicit and selected by the user.
-- Mobile approvals are permissioned by an active paired token. A paired device can revoke its own grant; disabling LAN mode revokes all grants. Fine-grained per-action scopes are not yet implemented.
+- Mobile approvals are permissioned by active paired token. A paired device can revoke its own grant; disabling LAN mode revokes all grants.
 - TLS uses a self-signed certificate with explicit fingerprint pinning, not a public CA certificate.
-- Plugin token rotates on desktop process restart; desktop UI displays the current token.
+- Plugin token rotates on desktop process restart.
+- Live Roblox Studio integration is optional and requires an available desktop bridge.
