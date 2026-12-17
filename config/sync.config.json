@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "enabled": false,
+  "transport": "paired-lan",
+  "bindAddress": "127.0.0.1",
+  "port": 43821,
+  "requireTls": true,
+  "requirePairing": true,
+  "allowPublicListener": false,
+  "maxMessageBytes": 1048576,
+  "requestTimeoutMs": 15000,
+  "conflictPolicy": {
+    "metadata": "deterministic-merge",
+    "scripts": "manual-review",
+    "hierarchy": "manual-review",
+    "assets": "manual-review",
+    "animations": "manual-review"
+  }
+}
