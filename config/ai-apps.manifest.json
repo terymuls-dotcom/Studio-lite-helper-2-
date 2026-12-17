@@ -7,8 +7,76 @@
     "manualHandoffAlwaysAvailable": true
   },
   "clients": [
-    {"id":"chatgpt","displayName":"ChatGPT","platforms":["windows","macos","android","ios"],"desktopDetection":"stage-5-native-adapter","mobileHandoff":["share-sheet","clipboard","supported-deep-link"],"responseVerification":"required"},
-    {"id":"claude","displayName":"Claude","platforms":["windows","macos","android","ios"],"desktopDetection":"stage-5-native-adapter","mobileHandoff":["share-sheet","clipboard","supported-deep-link"],"responseVerification":"required"},
-    {"id":"gemini","displayName":"Gemini","platforms":["windows","macos","android","ios"],"desktopDetection":"stage-5-native-adapter","mobileHandoff":["share-sheet","clipboard","supported-deep-link"],"responseVerification":"required"}
-  ]
+    {
+      "id": "chatgpt",
+      "displayName": "ChatGPT",
+      "platforms": [
+        "windows",
+        "macos",
+        "android",
+        "ios"
+      ],
+      "desktopDetection": "stage-5-native-adapter",
+      "mobileHandoff": [
+        "share-sheet",
+        "clipboard",
+        "supported-deep-link"
+      ],
+      "responseVerification": "required"
+    },
+    {
+      "id": "claude",
+      "displayName": "Claude",
+      "platforms": [
+        "windows",
+        "macos",
+        "android",
+        "ios"
+      ],
+      "desktopDetection": "stage-5-native-adapter",
+      "mobileHandoff": [
+        "share-sheet",
+        "clipboard",
+        "supported-deep-link"
+      ],
+      "responseVerification": "required"
+    },
+    {
+      "id": "gemini",
+      "displayName": "Gemini",
+      "platforms": [
+        "windows",
+        "macos",
+        "android",
+        "ios"
+      ],
+      "desktopDetection": "stage-5-native-adapter",
+      "mobileHandoff": [
+        "share-sheet",
+        "clipboard",
+        "supported-deep-link"
+      ],
+      "responseVerification": "required"
+    }
+  ],
+  "generationProvider": {
+    "id": "openai",
+    "displayName": "OpenAI",
+    "enabled": true,
+    "transport": "secure-backend-proxy",
+    "apiKeyStorage": "server-environment-only",
+    "clientApiKeyStorageAllowed": false,
+    "capabilities": [
+      "luau-generation",
+      "luau-explanation",
+      "error-debugging",
+      "script-refactoring",
+      "gui-generation"
+    ],
+    "responseHandling": "treat-as-untrusted-proposal; user-review-required",
+    "mobileOverlay": {
+      "android": "user-granted-display-over-other-apps-permission",
+      "ios": "in-app-assistant-and-share-sheet"
+    }
+  }
 }
