@@ -23,7 +23,7 @@ class CompanionApi {
 
   Future<Map<String, dynamic>> getStatus() async {
     final result = await _request('GET', '/v1/mobile/status', authenticated: true);
-    return result ?? <String, dynamic>{};
+    return result;
   }
 
   Future<Map<String, dynamic>?> getSnapshot() async {
