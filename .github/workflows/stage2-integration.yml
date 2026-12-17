@@ -55,6 +55,9 @@ jobs:
         with:
           channel: stable
           cache: true
+      - name: Generate native Android and iOS runners
+        working-directory: mobile-app
+        run: flutter create --platforms=android,ios --project-name studio_lite_mobile --org com.studiolitehelper .
       - name: Resolve Flutter packages
         working-directory: mobile-app
         run: flutter pub get
