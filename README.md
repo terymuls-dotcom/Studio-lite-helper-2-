@@ -1,39 +1,34 @@
 # Studio Lite Helper
 
-A mobile-first Roblox development workspace for Android and iOS. The Flutter mobile app is the primary product; desktop connectivity is optional for workflows requiring Roblox Studio on a computer.
+A mobile-first Luau development companion for **Studio Lite by ScottSpiritWalker**, the Roblox game (experience ID 10959918411).
 
-## Delivery status
+The Flutter app helps users draft Luau scripts, save offline work, copy code to the clipboard and paste it into Studio Lite's in-game script editor. It is not a desktop Roblox Studio controller.
 
-All nine stages are authorized for coordinated implementation on the `all-stages-implementation` branch. Authorization is not a completion claim.
+## Product behavior
 
-- [x] Stage 1 — architecture and cross-platform foundation (baseline checks passed)
-- [~] Stage 2 — Android/iOS primary app and optional Studio bridge (CI currently exposes build/lint failures)
-- [~] Stage 3 — 3D modeling and animation workspace
-- [~] Stage 4 — exactly 900 executable built-in skills
-- [~] Stage 5 — native AI client handoffs, no developer API keys
-- [~] Stage 6 — multi-AI collaboration engine
-- [~] Stage 7 — transactional queue and exclusive locks
-- [~] Stage 8 — end-to-end feature workflow and recovery
-- [~] Stage 9 — testing, performance, security and release
+- Android and iOS are the primary platforms.
+- Local Luau drafts and the skill library work offline.
+- Script templates cover Script, LocalScript and ModuleScript.
+- The user explicitly copies code, switches to Roblox, and pastes it into Studio Lite.
+- No Roblox password, cookie, session token or account credentials are requested.
+- No external code injection, app-memory inspection, traffic interception or automated in-game tapping.
+- Direct live control of the Studio Lite Roblox experience is not claimed or implemented.
 
-## Product priorities
+## Repository
 
-1. **Android and iOS are the product.** Local project work must work without a desktop.
-2. Phone-first navigation and tablet-responsive layouts; never shrink desktop UI.
-3. Offline-first project drafts and cached data with explicit stale-state indicators.
-4. Optional desktop bridge for authorized Roblox Studio plugin operations only.
-5. Installed-client AI handoffs; no scraping, authentication bypass, or developer API keys.
-6. Every mutation is validated, authorized, previewed where destructive, and checked against transactional locks.
+- `mobile-app/`: Flutter/Dart Android and iOS application.
+- `skills-registry-900/`: built-in skill catalog.
+- `shared-schemas/`: portable project and proposal contracts.
+- `overlay-shell/`, `studio-bridge/`: legacy optional desktop Roblox Studio tooling; not a Studio Lite connection and not required by the mobile app.
 
-## Architecture
+## Build
 
-- Primary app: Flutter for Android/iOS.
-- Optional desktop bridge: Tauri 2 + Rust.
-- Shared domain logic: Rust and versioned JSON contracts.
-- Viewport: Three.js/WebGL2 baseline with capability-gated WebGPU.
-- Persistence: SQLite with transactional migrations.
-- Roblox integration: supported Studio plugin APIs via explicitly paired desktop bridge.
+```sh
+cd mobile-app
+flutter pub get
+flutter analyze
+flutter test
+flutter build apk --release
+```
 
-Active implementation branch: `all-stages-implementation`.
-
-A stage is complete only when implementation, tests, security review, and platform limitations are verified. iOS signing and final device validation require macOS/Xcode and physical-device checks.
+See [mobile-app/README.md](mobile-app/README.md) for the Studio Lite copy/paste workflow and platform details.
