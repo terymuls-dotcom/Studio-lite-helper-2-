@@ -8,6 +8,7 @@ import 'src/companion_api.dart';
 import 'src/local_cache.dart';
 import 'src/models.dart';
 import 'src/screens.dart';
+import 'src/skill_library_screen.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -215,6 +216,7 @@ class _CompanionHomeState extends State<CompanionHome> {
         onConnect: _pairDesktop,
       ),
       ProjectsScreen(snapshot: _snapshot, offline: _offline),
+      const SkillLibraryScreen(),
       CollaborationScreen(),
       QueueScreen(
         status: _status,
@@ -247,6 +249,7 @@ class _CompanionHomeState extends State<CompanionHome> {
                     destinations: const [
                       NavigationRailDestination(icon: Icon(Icons.dashboard_outlined), selectedIcon: Icon(Icons.dashboard), label: Text('Home')),
                       NavigationRailDestination(icon: Icon(Icons.folder_outlined), selectedIcon: Icon(Icons.folder), label: Text('Projects')),
+                      NavigationRailDestination(icon: Icon(Icons.hub_outlined), selectedIcon: Icon(Icons.hub), label: Text('Skills') ),
                       NavigationRailDestination(icon: Icon(Icons.hub_outlined), selectedIcon: Icon(Icons.hub), label: Text('AI team')),
                       NavigationRailDestination(icon: Icon(Icons.view_list_outlined), selectedIcon: Icon(Icons.view_list), label: Text('Queue')),
                       NavigationRailDestination(icon: Icon(Icons.settings_outlined), selectedIcon: Icon(Icons.settings), label: Text('More')),
@@ -283,6 +286,7 @@ class _CompanionHomeState extends State<CompanionHome> {
                   destinations: const [
                     NavigationDestination(icon: Icon(Icons.dashboard_outlined), selectedIcon: Icon(Icons.dashboard), label: 'Home'),
                     NavigationDestination(icon: Icon(Icons.folder_outlined), selectedIcon: Icon(Icons.folder), label: 'Projects'),
+                    NavigationDestination(icon: Icon(Icons.hub_outlined), selectedIcon: Icon(Icons.hub), label: 'Skills'),
                     NavigationDestination(icon: Icon(Icons.hub_outlined), selectedIcon: Icon(Icons.hub), label: 'AI team'),
                     NavigationDestination(icon: Icon(Icons.view_list_outlined), selectedIcon: Icon(Icons.view_list), label: 'Queue'),
                     NavigationDestination(icon: Icon(Icons.more_horiz), selectedIcon: Icon(Icons.more), label: 'More'),
