@@ -28,3 +28,10 @@ jobs:
           python skills-registry-900/generate_catalog.py > /tmp/manifest-b.json
           sha256sum skills-registry-900/generated/skills.json > /tmp/hash-b
           diff -u /tmp/hash-a /tmp/hash-b
+      - name: Publish verified skill catalog artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: studio-lite-skill-catalog-900
+          path: skills-registry-900/generated/
+          if-no-files-found: error
+          retention-days: 30
