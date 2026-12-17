@@ -1,27 +1,23 @@
-# Platform capability matrix
+# Product capability matrix
 
-This describes architecture targets, not a claim that all later-stage features are already implemented.
+Studio Lite Helper targets the Roblox experience **Studio Lite by ScottSpiritWalker** (experience ID 10959918411), not the desktop Roblox Studio application.
 
-| Capability | Windows 10/11 | macOS | Android | iOS/iPadOS |
-|---|---|---|---|---|
-| Main application UI | Full target | Full target | Full, touch-first | Full, touch-first |
-| Floating always-on-top overlay | Implemented desktop window controls | Implemented desktop window controls | Not enabled in Stage 2; future opt-in permission-gated service | No unrestricted system-wide overlay |
-| Click-through overlay | Implemented via Tauri cursor-event control | Implemented via Tauri cursor-event control | Not desktop-equivalent | Not available |
-| Global hotkeys | Implemented in desktop shell | Implemented through supported desktop shortcut APIs | Platform-limited | Platform-limited |
-| Multi-monitor tracking | Full target | Full target | Not applicable | Not applicable |
-| SQLite/offline cache | Full target | Full target | Full target | Full target |
-| 3D viewport | WebGPU if supported; WebGL2 fallback | WebGPU if supported; WebGL2 fallback | Profiled renderer/reduced mode | Profiled renderer/reduced mode |
-| Heavy mesh processing | Desktop delegated | Desktop delegated | Delegate when unsuitable | Delegate when unsuitable |
-| Native AI handoff | Native detection and supported accessibility/clipboard | Same, OS-specific | Share sheet, clipboard, supported links | Share sheet, clipboard, supported links |
-| AI busy/response detection | Only when observable | Only when observable | Usually manual confirmation | Usually manual confirmation |
-| Roblox Studio connection | Desktop companion + plugin | Desktop companion + plugin | Paired desktop only | Paired desktop only |
-| Direct Studio control from mobile | No | No | No | No |
-| Background sync | Desktop service | Desktop service | OS-limited | OS-managed and limited |
-| System-wide overlay | N/A | N/A | Opt-in and permission-gated | No |
+| Capability | Android | iOS/iPadOS |
+|---|---|---|
+| Mobile-first Luau editor | Yes | Yes |
+| Script / LocalScript / ModuleScript templates | Yes | Yes |
+| Copy Luau to system clipboard | Yes | Yes |
+| Paste text from system clipboard | Yes | Yes |
+| Offline draft persistence | Yes | Yes |
+| Built-in skill catalog | Yes | Yes |
+| Switch to Roblox and paste into Studio Lite | User-driven | User-driven |
+| Direct live game connection | Not supported | Not supported |
+| Read in-game Explorer or scripts externally | Not supported | Not supported |
+| Inject code or automate in-game taps | Not supported | Not supported |
+| Publish or manage Roblox account | Use Roblox's own UI | Use Roblox's own UI |
 
-## Rules
+## Integration boundary
 
-- "Full target" means the OS offers relevant primitives; product implementation and testing are still required.
-- Missing permission, unsupported API, accessibility failure or app update must produce a visible unavailable/manual-handoff state.
-- Security controls may never be bypassed to make a feature appear supported.
-- On iOS, use supported widgets, share extensions, notifications and multitasking where available.
+Studio Lite is a Roblox experience, not a desktop application with an installable plugin API. The helper cannot assume the experience exposes a supported external API. The supported integration is explicit clipboard handoff: draft in the helper, copy, switch to Roblox, paste into the in-game script editor, and review/save there.
+
+The repository's Tauri/Rust desktop bridge and Roblox Studio plugin are legacy tools for the separate desktop Roblox Studio application. They are not part of the Studio Lite game integration and must not be presented as a way to connect to the Roblox experience.
