@@ -372,7 +372,7 @@ impl BridgeRuntime {
         BridgeInfo {
             local_endpoint: format!("http://{LOCAL_ADDR}"),
             plugin_token: self.plugin_token.as_str().to_string(),
-            studio_connected: data.studio_connected,
+            studio_connected: data.studio_connected && data.last_heartbeat_unix.is_some_and(|heartbeat| now_unix().saturating_sub(heartbeat) <= 15),
             last_heartbeat_unix: data.last_heartbeat_unix,
             studio_version: data.studio_version.clone(),
             place_id: data.place_id.clone(),
@@ -828,7 +828,7 @@ async fn mobile_status(
         .collect();
     let recent_logs = data.logs.iter().rev().take(30).cloned().collect();
     Json(MobileStatus {
-        studio_connected: data.studio_connected,
+        studio_connected: data.studio_connected && data.last_heartbeat_unix.is_some_and(|heartbeat| now_unix().saturating_sub(heartbeat) <= 15),
         last_heartbeat_unix: data.last_heartbeat_unix,
         place_id: data.place_id.clone(),
         game_name: data.game_name.clone(),
