@@ -4,14 +4,13 @@
 
 ## Supported integration model
 
-Studio Lite runs inside Roblox. The experience does not provide this helper with a supported external plugin endpoint or live-control API. Therefore the mobile app uses a safe, explicit clipboard workflow:
+Studio Lite runs inside Roblox. The experience does not provide this helper with a supported external plugin endpoint or live-control API. The app therefore uses explicit, user-controlled handoffs:
 
 1. Draft Luau in Studio Lite Helper.
-2. Copy the code to the device clipboard.
-3. Switch to the Roblox app and open the Studio Lite experience.
-4. In Studio Lite, create/select the appropriate Script, LocalScript or ModuleScript using its in-game Explorer and open the script editor.
-5. Paste, inspect and save the code in Studio Lite.
-6. Return to the helper to revise the local draft as needed.
+2. Copy code to the device clipboard.
+3. Switch to Roblox and open Studio Lite.
+4. Create/select the appropriate Script, LocalScript or ModuleScript in Studio Lite and paste, inspect and save the code.
+5. Use the Bridge tab to export a validated JSON package and paste it into the in-game bridge LocalScript when building supported Parts.
 
 The helper does not automate taps inside Roblox, inject code, inspect another app's private memory, intercept Roblox traffic, or request Roblox passwords, cookies or session tokens.
 
@@ -23,15 +22,21 @@ The helper does not automate taps inside Roblox, inject code, inspect another ap
 - Built-in skill catalog for scripting, modeling, GUI and animation planning.
 - Explicit instructions for transferring code into the Studio Lite experience.
 - Studio Lite Bridge tab that exports a validated JSON package for the in-game LocalScript prototype.
+- Android floating assistant shortcut, enabled only after the user explicitly grants Android's display-over-other-apps permission.
 
+## Android floating assistant
+
+Tap the picture-in-picture icon in the app header to open the floating assistant controls. Grant Android's **Display over other apps** permission, then choose **Start floating assistant**. The draggable bubble can be tapped to expand and dismissed from its own panel. Return to the same controls to stop it.
+
+The overlay is a shortcut only. It does not read other apps' screens, inspect private app data, control Roblox, or automatically collect AI responses. iOS does not support this Android-style system-wide overlay; iOS users continue to use the in-app assistant and share sheet.
 
 ## AI app handoff
 
-The AI Handoff tab uses the Android/iOS system share sheet to send a prepared prompt to a compatible installed app. It does not require an AI API key or hardcode a provider. Users choose the receiving app in the operating-system share UI, then copy the response in that app and import it from the clipboard in Studio Lite Helper. The app cannot read another app's private screen or automatically fetch its response. Review generated code before transferring it into Studio Lite.
+The AI Handoff tab uses the Android/iOS system share sheet to send a prepared prompt to a compatible installed app. Users choose the receiving app in the operating-system share UI, then copy the response in that app and import it from the clipboard in Studio Lite Helper. It does not require an AI API key or hardcode a provider. The app cannot read another app's private screen or automatically fetch its response. Review generated code before transferring it into Studio Lite.
 
 ## Studio Lite bridge prototype
 
-The Bridge tab currently exports one validated `create_part` operation as JSON. Copy it into the in-game bridge LocalScript panel. The LocalScript validates the whole package before creating parts in the running session. This is a manual clipboard handoff, not live communication; runtime-created parts are not saved back into the editable place automatically.
+The Bridge tab currently exports a validated `create_part` operation as JSON. Copy it into the in-game bridge LocalScript panel. The LocalScript validates the whole package before creating parts in the running session. This is a manual clipboard handoff, not live communication; runtime-created parts are not saved back into the editable place automatically.
 
 ## What is not supported
 
@@ -40,6 +45,7 @@ The Bridge tab currently exports one validated `create_part` operation as JSON. 
 - Applying edits to the Roblox experience from outside Roblox.
 - Automatic asset insertion or publishing.
 - Treating desktop Roblox Studio plugin APIs as Studio Lite APIs.
+- Android-style system-wide overlay on iOS.
 
 Asset IDs and models can be used through Studio Lite's own in-game Toolbox when the user chooses to import them. Publishing and account permissions remain inside Roblox's official UI.
 
@@ -54,4 +60,4 @@ flutter test
 flutter build apk --release
 ```
 
-iOS archive/signing requires macOS and Xcode. Android release builds are produced by the repository's GitHub Actions release workflow.
+The Android release workflow generates the Flutter Android runner and patches its manifest with the opt-in overlay service declaration. iOS archive/signing requires macOS and Xcode.
