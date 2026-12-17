@@ -13,22 +13,37 @@ pub const PROJECT_SCHEMA_VERSION: u32 = 1;
 pub struct ProjectId(Uuid);
 
 impl ProjectId {
-    pub fn new() -> Self { Self(Uuid::new_v4()) }
+    pub fn new() -> Self {
+        Self(Uuid::new_v4())
+    }
 }
+
 impl Default for ProjectId {
-    fn default() -> Self { Self::new() }
+    fn default() -> Self {
+        Self::new()
+    }
 }
+
 impl fmt::Display for ProjectId {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result { self.0.fmt(f) }
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        self.0.fmt(f)
+    }
 }
+
 impl FromStr for ProjectId {
     type Err = uuid::Error;
-    fn from_str(value: &str) -> Result<Self, Self::Err> { Uuid::parse_str(value).map(Self) }
+
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
+        Uuid::parse_str(value).map(Self)
+    }
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "SCREAMING_SNAKE_CASE")]
-pub enum ProjectKind { RobloxExperience, AssetLibrary }
+pub enum ProjectKind {
+    RobloxExperience,
+    AssetLibrary,
+}
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
@@ -46,19 +61,30 @@ impl ProjectDescriptor {
     pub fn validate(&self) -> CoreResult<()> {
         if self.schema_version != PROJECT_SCHEMA_VERSION {
             return Err(CoreError::UnsupportedSchema {
-                found: self.schema_version, supported: PROJECT_SCHEMA_VERSION,
+                found: self.schema_version,
+                supported: PROJECT_SCHEMA_VERSION,
             });
         }
+
         if self.name.trim().is_empty() || self.name.chars().count() > 120 {
-            return Err(CoreError::InvalidProject("name must contain 1 to 120 characters".into()));
+            return Err(CoreError::InvalidProject(
+                "name must contain 1 to 120 characters".into(),
+            ));
         }
-        let created = OffsetDateTime::parse(&self.created_at, &Rfc3339)
-            .map_err(|_| CoreError::InvalidProject("createdAt must be an RFC 3339 timestamp".into()))?;
-        let updated = OffsetDateTime::parse(&self.updated_at, &Rfc3339)
-            .map_err(|_| CoreError::InvalidProject("updatedAt must be an RFC 3339 timestamp".into()))?;
+
+        let created = OffsetDateTime::parse(&self.created_at, &Rfc3339).map_err(|_| {
+            CoreError::InvalidProject("createdAt must be an RFC 3339 timestamp".into())
+        })?;
+        let updated = OffsetDateTime::parse(&self.updated_at, &Rfc3339).map_err(|_| {
+            CoreError::InvalidProject("updatedAt must be an RFC 3339 timestamp".into())
+        })?;
+
         if updated < created {
-            return Err(CoreError::InvalidProject("updatedAt must not precede createdAt".into()));
+            return Err(CoreError::InvalidProject(
+                "updatedAt must not precede createdAt".into(),
+            ));
         }
+
         Ok(())
     }
 }
