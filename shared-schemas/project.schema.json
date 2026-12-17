@@ -1,0 +1,17 @@
+{
+  "$schema":"https://json-schema.org/draft/2020-12/schema",
+  "$id":"https://studio-lite-helper.invalid/schemas/project.schema.json",
+  "title":"Studio Lite Helper Project Descriptor",
+  "type":"object",
+  "additionalProperties":false,
+  "required":["schemaVersion","id","name","kind","revision","createdAt","updatedAt"],
+  "properties":{
+    "schemaVersion":{"const":1},
+    "id":{"type":"string","format":"uuid"},
+    "name":{"type":"string","minLength":1,"maxLength":120},
+    "kind":{"enum":["ROBLOX_EXPERIENCE","ASSET_LIBRARY"]},
+    "revision":{"type":"integer","minimum":0},
+    "createdAt":{"type":"string","format":"date-time"},
+    "updatedAt":{"type":"string","format":"date-time"}
+  }
+}
