@@ -2,7 +2,7 @@ name: Stage 2 desktop and mobile checks
 
 on:
   push:
-    branches: [main]
+    branches: [main, all-stages-implementation]
   pull_request:
     branches: [main]
 
