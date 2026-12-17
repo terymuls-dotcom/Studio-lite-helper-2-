@@ -20,6 +20,9 @@ jobs:
       - name: Generate Android runner
         working-directory: mobile-app
         run: flutter create --platforms=android --project-name studio_lite_mobile --org com.studiolitehelper .
+      - name: Configure Android floating assistant service
+        working-directory: mobile-app
+        run: python3 tool/patch_android_manifest.py
       - name: Remove generated placeholder widget test
         working-directory: mobile-app
         run: rm -f test/widget_test.dart
