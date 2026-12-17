@@ -935,6 +935,29 @@ mod tests {
     use super::*;
 
     #[test]
+    fn mobile_device_can_revoke_its_own_grant() {
+        let runtime = BridgeRuntime::new(PathBuf::from("."));
+        let token = "test-mobile-token";
+        runtime.data.lock().expect("state").mobile_devices.insert(
+            "device-1".into(),
+            MobileGrant {
+                device_name: "Test phone".into(),
+                platform: "android".into(),
+                token: token.into(),
+                paired_at_unix: now_unix(),
+            },
+        );
+        let mut headers = HeaderMap::new();
+        headers.insert(
+            "authorization",
+            format!("Bearer {token}").parse().expect("valid header"),
+        );
+        assert!(runtime.mobile_authorized(&headers));
+        assert!(runtime.revoke_mobile_device(&headers));
+        assert!(!runtime.mobile_authorized(&headers));
+    }
+
+    #[test]
     fn rejects_empty_destroy_path() {
         let operation = PluginOperation::DestroyInstance { path: vec![] };
         assert!(operation.validate().is_err());
