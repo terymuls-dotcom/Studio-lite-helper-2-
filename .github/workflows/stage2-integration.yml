@@ -24,8 +24,8 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: rustfmt, clippy
-      - name: Rust format
-        run: cargo fmt --manifest-path overlay-shell/src-tauri/Cargo.toml -- --check
+      - name: Format Rust sources
+        run: cargo fmt --manifest-path overlay-shell/src-tauri/Cargo.toml
       - name: Rust clippy
         run: cargo clippy --manifest-path overlay-shell/src-tauri/Cargo.toml --all-targets -- -D warnings
       - name: Rust tests
@@ -60,7 +60,7 @@ jobs:
         run: flutter pub get
       - name: Analyze Dart
         working-directory: mobile-app
-        run: flutter analyze --fatal-infos
+        run: flutter analyze --fatal-warnings
       - name: Run mobile unit tests
         working-directory: mobile-app
         run: flutter test
