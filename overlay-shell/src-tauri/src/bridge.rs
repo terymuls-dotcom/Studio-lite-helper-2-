@@ -421,6 +421,7 @@ impl BridgeRuntime {
                 .route("/v1/mobile/pair", post(mobile_pair))
                 .route("/v1/mobile/status", get(mobile_status))
                 .route("/v1/mobile/snapshot", get(mobile_snapshot))
+                .route("/v1/mobile/revoke", post(mobile_revoke))
                 .route("/v1/mobile/approvals/{id}/approve", post(mobile_approve))
                 .route("/v1/mobile/approvals/{id}/reject", post(mobile_reject));
         }
@@ -606,6 +607,21 @@ impl BridgeRuntime {
         }
         data.plugin_requests_in_window += 1;
         true
+    }
+
+    fn revoke_mobile_device(&self, headers: &HeaderMap) -> bool {
+        let Some(value) = headers.get("authorization").and_then(|value| value.to_str().ok()) else { return false; };
+        let Some(token) = value.strip_prefix("Bearer ") else { return false; };
+        let Ok(mut data) = self.data.lock() else { return false; };
+        let device_id = data.mobile_devices.iter()
+            .find(|(_, grant)| constant_time_equal(token, &grant.token))
+            .map(|(id, _)| id.clone());
+        if let Some(id) = device_id {
+            data.mobile_devices.remove(&id);
+            true
+        } else {
+            false
+        }
     }
 
     fn mobile_authorized(&self, headers: &HeaderMap) -> bool {
@@ -872,6 +888,17 @@ async fn mobile_snapshot(
     match &data.snapshot {
         Some(snapshot) => Json(snapshot).into_response(),
         None => StatusCode::NO_CONTENT.into_response(),
+    }
+}
+
+async fn mobile_revoke(State(state): State<BridgeRuntime>, headers: HeaderMap) -> Response {
+    if !state.mobile_authorized(&headers) {
+        return StatusCode::UNAUTHORIZED.into_response();
+    }
+    if state.revoke_mobile_device(&headers) {
+        Json(serde_json::json!({"revoked": true})).into_response()
+    } else {
+        StatusCode::UNAUTHORIZED.into_response()
     }
 }
 
