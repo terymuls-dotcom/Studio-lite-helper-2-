@@ -1,0 +1,20 @@
+{
+  "$schema":"https://json-schema.org/draft/2020-12/schema",
+  "$id":"https://studio-lite-helper.invalid/schemas/protocol-envelope.schema.json",
+  "title":"Companion Protocol Envelope",
+  "type":"object",
+  "additionalProperties":false,
+  "required":["schemaVersion","messageId","deviceId","kind","sentAt","sequence","idempotencyKey","payload"],
+  "properties":{
+    "schemaVersion":{"const":1},
+    "messageId":{"type":"string","format":"uuid"},
+    "deviceId":{"type":"string","format":"uuid"},
+    "kind":{"enum":["REQUEST","RESPONSE","EVENT"]},
+    "sentAt":{"type":"string","format":"date-time"},
+    "sequence":{"type":"integer","minimum":1},
+    "idempotencyKey":{"type":"string","format":"uuid"},
+    "correlationId":{"type":"string","format":"uuid"},
+    "capability":{"type":"string","maxLength":100},
+    "payload":{}
+  }
+}
