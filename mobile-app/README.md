@@ -40,7 +40,7 @@ iOS builds/signing must be performed on macOS with Xcode. Android APK/AAB packag
 5. Verify the fingerprint. The client pins that certificate and uses HTTPS.
 6. Mobile stores its bearer token in secure storage and cached project state in SQLite.
 
-A desktop restart or disabling LAN companion revokes the active mobile pairing session. Pair again to continue. Do not expose the LAN port to the public internet.
+A desktop restart or disabling LAN companion revokes the active mobile pairing session. The mobile More → Disconnect action also attempts authenticated self-revocation before clearing local credentials. If the phone is offline, the server grant remains until LAN is disabled or the desktop restarts. Pair again to continue. Do not expose the LAN port to the public internet.
 
 ## OS behavior
 - Android system overlay is not enabled by default in Stage 2. A future opt-in overlay must request Android overlay permission and use a user-visible foreground service where required.
