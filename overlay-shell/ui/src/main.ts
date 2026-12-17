@@ -1,5 +1,5 @@
 import { invoke } from "@tauri-apps/api/core";
-import { getCurrentWindow, LogicalSize } from "@tauri-apps/api/window";
+import { availableMonitors, getCurrentWindow, LogicalSize } from "@tauri-apps/api/window";
 import { PhysicalPosition } from "@tauri-apps/api/dpi";
 import { register, unregister } from "@tauri-apps/plugin-global-shortcut";
 import "./style.css";
@@ -47,8 +47,9 @@ type SelectedScript = {
 };
 
 const appWindow = getCurrentWindow();
-const root = document.querySelector<HTMLDivElement>("#app");
-if (!root) throw new Error("App root element missing");
+const rootElement = document.querySelector<HTMLDivElement>("#app");
+if (!rootElement) throw new Error("App root element missing");
+const root: HTMLDivElement = rootElement;
 
 let info: BridgeInfo | null = null;
 let previews: Preview[] = [];
@@ -274,7 +275,7 @@ function render(): void {
       el("#shell").style.opacity = String(opacity);
     });
     el("#monitors").addEventListener("click", async () => {
-      const monitors = await appWindow.availableMonitors();
+      const monitors = await availableMonitors();
       el("#monitor-result").textContent = `${monitors.length} monitor(s) detected: ${monitors.map(m => `${m.size.width}×${m.size.height} @ ${m.scaleFactor}x`).join(", ")}`;
     });
     el("#lan-toggle").addEventListener("click", async () => {
