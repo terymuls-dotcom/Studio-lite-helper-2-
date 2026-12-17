@@ -41,6 +41,104 @@ end
 
 return ExampleModule
 ''',
+    'Forge GUI installer': '''-- Studio Lite Helper: in-game companion GUI
+-- Add a ScreenGui under StarterGui, add a LocalScript inside it,
+-- then paste this code into that LocalScript.
+-- This creates a small, self-contained building panel.
+-- Review the code and test in your own Studio Lite project.
+
+local Players = game:GetService("Players")
+local player = Players.LocalPlayer
+local screenGui = script.Parent
+
+if not screenGui:IsA("ScreenGui") then
+    warn("Place this LocalScript inside a ScreenGui under StarterGui.")
+    return
+end
+
+screenGui.Name = "StudioLiteHelperGui"
+screenGui.ResetOnSpawn = false
+
+local oldPanel = screenGui:FindFirstChild("HelperPanel")
+if oldPanel then oldPanel:Destroy() end
+
+local panel = Instance.new("Frame")
+panel.Name = "HelperPanel"
+panel.Size = UDim2.fromOffset(250, 190)
+panel.Position = UDim2.new(0, 16, 0.5, -95)
+panel.BackgroundColor3 = Color3.fromRGB(24, 31, 46)
+panel.BorderSizePixel = 0
+panel.Parent = screenGui
+
+local corner = Instance.new("UICorner")
+corner.CornerRadius = UDim.new(0, 12)
+corner.Parent = panel
+
+local title = Instance.new("TextLabel")
+title.Size = UDim2.new(1, -16, 0, 34)
+title.Position = UDim2.fromOffset(8, 6)
+title.BackgroundTransparency = 1
+title.Text = "Studio Lite Helper"
+title.TextColor3 = Color3.fromRGB(225, 235, 255)
+title.TextSize = 17
+title.Font = Enum.Font.GothamBold
+title.Parent = panel
+
+local function makeButton(text, y, callback)
+    local button = Instance.new("TextButton")
+    button.Size = UDim2.new(1, -20, 0, 34)
+    button.Position = UDim2.fromOffset(10, y)
+    button.BackgroundColor3 = Color3.fromRGB(55, 91, 155)
+    button.TextColor3 = Color3.new(1, 1, 1)
+    button.Text = text
+    button.TextSize = 13
+    button.Font = Enum.Font.GothamSemibold
+    button.AutoButtonColor = true
+    button.Parent = panel
+    local round = Instance.new("UICorner")
+    round.CornerRadius = UDim.new(0, 8)
+    round.Parent = button
+    button.Activated:Connect(callback)
+    return button
+end
+
+local function createPart(name, size, position, color)
+    local part = Instance.new("Part")
+    part.Name = name
+    part.Size = size
+    part.Position = position
+    part.Anchored = true
+    part.Color = color
+    part.Parent = workspace
+end
+
+makeButton("Create a platform", 46, function()
+    createPart("HelperPlatform", Vector3.new(12, 1, 12),
+        Vector3.new(0, 3, 0), Color3.fromRGB(70, 145, 255))
+end)
+
+makeButton("Create a stack of blocks", 86, function()
+    for index = 1, 4 do
+        createPart("HelperBlock" .. index, Vector3.new(3, 3, 3),
+            Vector3.new(0, 4 + (index - 1) * 3, 0),
+            Color3.fromRGB(90, 190, 145))
+    end
+end)
+
+local status = Instance.new("TextLabel")
+status.Size = UDim2.new(1, -20, 0, 24)
+status.Position = UDim2.fromOffset(10, 130)
+status.BackgroundTransparency = 1
+status.Text = "Ready - choose a build action"
+status.TextColor3 = Color3.fromRGB(190, 205, 230)
+status.TextSize = 10
+status.Font = Enum.Font.Gotham
+status.Parent = panel
+
+makeButton("Close panel", 158, function()
+    panel.Visible = false
+end)
+''',
     'Part setup': '''-- Server Script: create a simple anchored part.
 
 local part = Instance.new("Part")
@@ -191,8 +289,8 @@ part.Parent = workspace
         const SizedBox(height: 8),
         const _Step(number: '1', text: 'Tap Copy for Studio Lite above.'),
         const _Step(number: '2', text: 'Switch to Roblox and open the Studio Lite experience.'),
-        const _Step(number: '3', text: 'Open your game, then open the in-game Explorer and create or select a Script, LocalScript or ModuleScript.'),
-        const _Step(number: '4', text: 'Open its script editor, paste the code, and review it before saving or testing.'),
+        const _Step(number: '3', text: 'For the Forge GUI installer, create a ScreenGui under StarterGui and add a LocalScript inside it. For other templates, choose the matching script type.'),
+        const _Step(number: '4', text: 'Open the LocalScript editor, paste the installer code, and review it before testing. The panel creates simple anchored parts when you tap its buttons.'),
         const _Step(number: '5', text: 'Return here to edit the draft. Save often and keep a backup of your Studio Lite project.'),
         const SizedBox(height: 12),
         const Text(
