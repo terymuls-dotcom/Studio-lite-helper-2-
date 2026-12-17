@@ -38,8 +38,8 @@ class _SkillLibraryScreenState extends State<SkillLibraryScreen> {
       for (var a = 0; a < actions.length; a++) {
         for (var t = 0; t < targets.length; t++) {
           final ordinal = a * targets.length + t + 1;
-          final id = '\${_prefix[domain]}-\${ordinal.toString().padLeft(3, '0')}';
-          final name = '\${actions[a]} \${targets[t]}';
+          final id = '${_prefix[domain]}-${ordinal.toString().padLeft(3, "0")}';
+          final name = '${actions[a]} ${targets[t]}';
           result.add(BuiltInSkill(id: id, domain: domain, name: name,
             description: _describe(domain, actions[a], targets[t]), lock: 'DOMAIN:$domain'));
         }
@@ -75,7 +75,7 @@ class _SkillLibraryScreenState extends State<SkillLibraryScreen> {
       Padding(padding: const EdgeInsets.fromLTRB(16,12,16,8), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text('Skill library', style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800)),
         const SizedBox(height: 4),
-        Text('\${_skills.length} built-in skills · \${visible.length} shown · mobile proposal mode', style: const TextStyle(color: Colors.white54,fontSize:11)),
+        Text('${_skills.length} built-in skills · ${visible.length} shown · mobile proposal mode', style: const TextStyle(color: Colors.white54,fontSize:11)),
         const SizedBox(height: 12),
         TextField(controller:_search,onChanged:(_)=>setState((){}),decoration:const InputDecoration(prefixIcon:Icon(Icons.search),hintText:'Search skill name, ID or purpose',border:OutlineInputBorder())),
         const SizedBox(height: 8),
@@ -91,12 +91,12 @@ class _SkillLibraryScreenState extends State<SkillLibraryScreen> {
           return Card(margin:const EdgeInsets.only(bottom:8),child:ExpansionTile(
             leading:const Icon(Icons.auto_awesome,color:Color(0xFF9DB9FF)),
             title:Text(skill.name,style:const TextStyle(fontSize:13,fontWeight:FontWeight.w700)),
-            subtitle:Text('\${skill.id} · \${skill.domain}',style:const TextStyle(fontSize:10,color:Colors.white54)),
+            subtitle:Text('${skill.id} · ${skill.domain}',style:const TextStyle(fontSize:10,color:Colors.white54)),
             childrenPadding:const EdgeInsets.fromLTRB(16,0,16,14),
             children:[
               Align(alignment:Alignment.centerLeft,child:Text(skill.description,style:const TextStyle(fontSize:11,height:1.5))),
               const SizedBox(height:8),
-              Align(alignment:Alignment.centerLeft,child:Text('Required lock: \${skill.lock}',style:const TextStyle(fontSize:10,color:Colors.amber))),
+              Align(alignment:Alignment.centerLeft,child:Text('Required lock: ${skill.lock}',style:const TextStyle(fontSize:10,color:Colors.amber))),
               const SizedBox(height:8),
               const Align(alignment:Alignment.centerLeft,child:Text('Mobile creates a proposal only. Applying changes requires validation, approval and an authorized bridge.',style:TextStyle(fontSize:10,color:Colors.white54))),
             ],
