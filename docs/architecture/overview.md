@@ -132,3 +132,8 @@ Shutdown:
 - shared-schemas/project.schema.json — project interchange contract.
 
 All are templates, not secret stores. Unknown configuration properties are rejected by the typed core model. Configuration migrations must be explicit and versioned.
+
+
+## Product target clarification
+
+The shipping Studio Lite Helper app is mobile-first and targets Android and iOS. Flutter is the primary user-facing application and must work without pairing to any desktop. The Tauri/Rust host is an optional Roblox Studio integration utility, because live Roblox Studio plugin APIs require a running desktop Roblox Studio instance. The mobile app must not be reduced to a viewer or made dependent on this optional bridge.
