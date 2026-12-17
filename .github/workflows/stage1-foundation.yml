@@ -28,17 +28,5 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Validate JSON syntax
-        run: |
-          python -m json.tool config/studio-lite.config.json > /dev/null
-          python -m json.tool config/ai-apps.manifest.json > /dev/null
-          python -m json.tool config/keybinds.json > /dev/null
-          python -m json.tool config/mobile-capabilities.json > /dev/null
-          python -m json.tool config/sync.config.json > /dev/null
-          python -m json.tool shared-schemas/project.schema.json > /dev/null
-          python -m json.tool shared-schemas/protocol-envelope.schema.json > /dev/null
-      - name: Apply SQLite baseline migration
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y sqlite3
-          sqlite3 :memory: < state-store/migrations/0001_initial.sql
+      - name: Validate JSON and SQLite contracts
+        run: python tests/validate_stage1.py
