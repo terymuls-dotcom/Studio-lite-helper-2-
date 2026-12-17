@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "policy": {
+    "developerApiKeysAllowed": false,
+    "webLoginWrappersAllowed": false,
+    "authenticationBypassAllowed": false,
+    "manualHandoffAlwaysAvailable": true
+  },
+  "clients": [
+    {"id":"chatgpt","displayName":"ChatGPT","platforms":["windows","macos","android","ios"],"desktopDetection":"stage-5-native-adapter","mobileHandoff":["share-sheet","clipboard","supported-deep-link"],"responseVerification":"required"},
+    {"id":"claude","displayName":"Claude","platforms":["windows","macos","android","ios"],"desktopDetection":"stage-5-native-adapter","mobileHandoff":["share-sheet","clipboard","supported-deep-link"],"responseVerification":"required"},
+    {"id":"gemini","displayName":"Gemini","platforms":["windows","macos","android","ios"],"desktopDetection":"stage-5-native-adapter","mobileHandoff":["share-sheet","clipboard","supported-deep-link"],"responseVerification":"required"}
+  ]
+}
