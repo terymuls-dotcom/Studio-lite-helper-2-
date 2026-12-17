@@ -5,9 +5,9 @@ This describes architecture targets, not a claim that all later-stage features a
 | Capability | Windows 10/11 | macOS | Android | iOS/iPadOS |
 |---|---|---|---|---|
 | Main application UI | Full target | Full target | Full, touch-first | Full, touch-first |
-| Floating always-on-top overlay | OS window API | OS window API | Permission-gated overlay/foreground service | No unrestricted system-wide overlay |
-| Click-through overlay | Window hit-test | Window hit-test | Not desktop-equivalent | Not available |
-| Global hotkeys | Planned | Planned | Platform-limited | Platform-limited |
+| Floating always-on-top overlay | Implemented desktop window controls | Implemented desktop window controls | Not enabled in Stage 2; future opt-in permission-gated service | No unrestricted system-wide overlay |
+| Click-through overlay | Implemented via Tauri cursor-event control | Implemented via Tauri cursor-event control | Not desktop-equivalent | Not available |
+| Global hotkeys | Implemented in desktop shell | Implemented through supported desktop shortcut APIs | Platform-limited | Platform-limited |
 | Multi-monitor tracking | Full target | Full target | Not applicable | Not applicable |
 | SQLite/offline cache | Full target | Full target | Full target | Full target |
 | 3D viewport | WebGPU if supported; WebGL2 fallback | WebGPU if supported; WebGL2 fallback | Profiled renderer/reduced mode | Profiled renderer/reduced mode |
