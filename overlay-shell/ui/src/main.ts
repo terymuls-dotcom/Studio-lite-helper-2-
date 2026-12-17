@@ -273,7 +273,7 @@ function render(): void {
       opacity = Number((event.target as HTMLInputElement).value);
       document.documentElement.style.setProperty("--panel-opacity", String(opacity));
       el("#shell").style.opacity = String(opacity);
-      void appWindow.setOpacity(opacity).catch((error) => setNotice(`Native opacity is unavailable: ${String(error)}`, true));
+      // Tauri 2 has no cross-platform native window opacity API; CSS opacity is applied above.
     });
     el("#monitors").addEventListener("click", async () => {
       const monitors = await availableMonitors();
