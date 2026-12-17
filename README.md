@@ -1,33 +1,39 @@
 # Studio Lite Helper
 
-A mobile-first Roblox development workspace for Android and iOS. The Flutter mobile app is the primary product; desktop connectivity is an optional integration path for features that require Roblox Studio running on a computer.
+A mobile-first Roblox development workspace for Android and iOS. The Flutter mobile app is the primary product; desktop connectivity is optional for workflows requiring Roblox Studio on a computer.
 
-## Delivery gates
+## Delivery status
 
-This repository is developed in nine explicit stages. **Stages 1 and 2 are authorized. Stages 3–9 remain gated.**
+All nine stages are authorized for coordinated implementation on the `all-stages-implementation` branch. Authorization is not a completion claim.
 
-- [x] Stage 1 — architecture and cross-platform foundation
-- [~] Stage 2 — primary Android/iOS app shell, touch-first workspace and optional Studio bridge
-- [ ] Stage 3 — 3D modeling and animation workspace
-- [ ] Stage 4 — exactly 900 built-in executable skills
-- [ ] Stage 5 — native AI client adapters
-- [ ] Stage 6 — multi-AI collaboration engine
-- [ ] Stage 7 — transactional queue and exclusive locks
-- [ ] Stage 8 — end-to-end workflow
-- [ ] Stage 9 — testing, performance, security and release
+- [x] Stage 1 — architecture and cross-platform foundation (baseline checks passed)
+- [~] Stage 2 — Android/iOS primary app and optional Studio bridge (CI currently exposes build/lint failures)
+- [~] Stage 3 — 3D modeling and animation workspace
+- [~] Stage 4 — exactly 900 executable built-in skills
+- [~] Stage 5 — native AI client handoffs, no developer API keys
+- [~] Stage 6 — multi-AI collaboration engine
+- [~] Stage 7 — transactional queue and exclusive locks
+- [~] Stage 8 — end-to-end feature workflow and recovery
+- [~] Stage 9 — testing, performance, security and release
 
-## Architecture baseline
+## Product priorities
 
-- Primary product: Flutter for Android and iOS, with phone-first and tablet-responsive layouts.
-- Optional desktop integration: a separately run Tauri 2 + Rust bridge for authorized Roblox Studio connectivity; it is not required to launch or use the mobile app.
-- Shared domain logic: Rust crate(s), exposed through typed, versioned JSON contracts.
-- Desktop viewport: Three.js, preferring WebGPU when available with WebGL2 fallback.
+1. **Android and iOS are the product.** Local project work must work without a desktop.
+2. Phone-first navigation and tablet-responsive layouts; never shrink desktop UI.
+3. Offline-first project drafts and cached data with explicit stale-state indicators.
+4. Optional desktop bridge for authorized Roblox Studio plugin operations only.
+5. Installed-client AI handoffs; no scraping, authentication bypass, or developer API keys.
+6. Every mutation is validated, authorized, previewed where destructive, and checked against transactional locks.
+
+## Architecture
+
+- Primary app: Flutter for Android/iOS.
+- Optional desktop bridge: Tauri 2 + Rust.
+- Shared domain logic: Rust and versioned JSON contracts.
+- Viewport: Three.js/WebGL2 baseline with capability-gated WebGPU.
 - Persistence: SQLite with transactional migrations.
-- Local-first mobile operation: SQLite project storage and offline workflows.
-- Optional Roblox Studio connectivity: supported Studio plugin APIs via an explicitly paired desktop bridge. No claim of direct Roblox Studio execution on iOS/Android.
+- Roblox integration: supported Studio plugin APIs via explicitly paired desktop bridge.
 
-Read [the Stage 1 architecture](docs/architecture/overview.md), [capability matrix](docs/architecture/capability-matrix.md), [security model](docs/security/threat-model.md), and [contracts](shared-schemas/README.md).
+Active implementation branch: `all-stages-implementation`.
 
-## Scope discipline
-
-Stage 1 commits architecture decisions, repository boundaries, shared core types, configuration templates, JSON schemas, and the initial database migration. It does not claim that desktop automation, AI control, Roblox mutations, modeling, animation, or synchronization are already operational.
+A stage is complete only when implementation, tests, security review, and platform limitations are verified. iOS signing and final device validation require macOS/Xcode and physical-device checks.
