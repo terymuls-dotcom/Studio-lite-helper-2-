@@ -5,12 +5,14 @@ local toolbar = plugin:CreateToolbar("Studio Lite Helper")
 local openButton = toolbar:CreateButton("OpenHelper", "Open Studio Lite Helper", "")
 openButton.ClickableWhenViewportHidden = true
 
-local info = DockWidgetPluginGuiInfo.new(Enum.InitialDockState.Right, false, false, 380, 540, 300, 360)
+local info = DockWidgetPluginGuiInfo.new(Enum.InitialDockState.Float, true, false, 440, 600, 340, 440)
 local widget = plugin:CreateDockWidgetPluginGuiAsync("StudioLiteHelperPortableV1", info)
 widget.Title = "Studio Lite Helper"
 
 local root = Instance.new("Frame")
-root.Size = UDim2.fromScale(1, 1)
+root.Size = UDim2.fromOffset(380, 540)
+root.Position = UDim2.fromOffset(8, 8)
+root.Active = true
 root.BackgroundColor3 = Color3.fromRGB(20, 27, 40)
 root.BorderSizePixel = 0
 root.Parent = widget
@@ -55,6 +57,55 @@ end
 local title = label("Studio Lite Helper", 28, 1)
 title.Font = Enum.Font.GothamBold
 title.TextSize = 18
+title.BackgroundColor3 = Color3.fromRGB(35, 55, 82)
+title.BackgroundTransparency = 0
+title.Active = true
+title.Selectable = true
+
+-- Touch/mouse drag: drag the custom header to reposition the panel
+-- inside the plugin host's available widget area.
+local UserInputService = game:GetService("UserInputService")
+local dragging = false
+local dragInput = nil
+local dragStart = nil
+local startPosition = nil
+
+title.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1
+        or input.UserInputType == Enum.UserInputType.Touch then
+        dragging = true
+        dragStart = input.Position
+        startPosition = root.Position
+        dragInput = input
+        input.Changed:Connect(function()
+            if input.UserInputState == Enum.UserInputState.End then
+                dragging = false
+                dragInput = nil
+            end
+        end)
+    end
+end)
+
+title.InputChanged:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseMovement
+        or input.UserInputType == Enum.UserInputType.Touch then
+        dragInput = input
+    end
+end)
+
+UserInputService.InputChanged:Connect(function(input)
+    if dragging and dragInput and
+        (input == dragInput or input.UserInputType == Enum.UserInputType.MouseMovement) then
+        local delta = input.Position - dragStart
+        local hostSize = widget.AbsoluteSize
+        local panelSize = root.AbsoluteSize
+        local maxX = math.max(0, hostSize.X - panelSize.X)
+        local maxY = math.max(0, hostSize.Y - panelSize.Y)
+        local x = math.clamp(startPosition.X.Offset + delta.X, 0, maxX)
+        local y = math.clamp(startPosition.Y.Offset + delta.Y, 0, maxY)
+        root.Position = UDim2.fromOffset(x, y)
+    end
+end)
 label("Describe your task, send it to an AI app yourself, then paste the returned Luau below. Review before inserting.", 42, 2)
 
 local prompt = Instance.new("TextBox")
