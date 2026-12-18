@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
+import 'local_plugin_bridge.dart';
 
 class AiHandoffScreen extends StatefulWidget {
   const AiHandoffScreen({super.key});
@@ -13,9 +14,21 @@ class _AiHandoffScreenState extends State<AiHandoffScreen> {
   final _responseController = TextEditingController();
   String _task = 'Generate Luau';
   bool _includeContext = true;
+  StreamSubscription<String>? _pluginTaskSubscription;
+  bool _taskFromPlugin = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _pluginTaskSubscription = LocalPluginBridge.instance.tasks.listen((task) {
+      if (!mounted) return;
+      setState(() { _promptController.text = task; _taskFromPlugin = true; });
+    });
+  }
 
   @override
   void dispose() {
+    _pluginTaskSubscription?.cancel();
     _promptController.dispose();
     _responseController.dispose();
     super.dispose();
@@ -45,6 +58,11 @@ class _AiHandoffScreenState extends State<AiHandoffScreen> {
     setState(() => _responseController.text = data.text!);
     _message('Response imported. Review it before using it.');
   }
+  Future<void> _sendResponseToPlugin() async {
+    if (_responseController.text.trim().isEmpty) { _message('Paste or import an AI response first.'); return; }
+    LocalPluginBridge.instance.submitResult(_responseController.text);
+    _message('Response queued for the Mobile Studio plugin.');
+  }
   Future<void> _copyResponse() async {
     if (_responseController.text.trim().isEmpty) { _message('Import or paste an AI response first.'); return; }
     await Clipboard.setData(ClipboardData(text: _responseController.text));
@@ -56,6 +74,9 @@ class _AiHandoffScreenState extends State<AiHandoffScreen> {
     padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
     children: [
       const Text('AI app handoff', style: TextStyle(fontSize: 23, fontWeight: FontWeight.w800)),
+      const SizedBox(height: 6),
+      Text(LocalPluginBridge.instance.isRunning ? 'Plugin bridge: listening on this device (127.0.0.1:8765)' : 'Plugin bridge: unavailable. Restart the Helper app.', style: const TextStyle(color: Colors.lightGreenAccent, fontSize: 12)),
+      if (_taskFromPlugin) const Padding(padding: EdgeInsets.only(top: 6), child: Text('Task received from Mobile Studio plugin.', style: TextStyle(color: Colors.lightBlueAccent))),
       const SizedBox(height: 6),
       const Text('Use AI apps available on your device. The system share sheet lets you choose a compatible app; no AI API key is required.', style: TextStyle(color: Colors.white70)),
       const SizedBox(height: 18),
@@ -79,6 +100,8 @@ class _AiHandoffScreenState extends State<AiHandoffScreen> {
       TextField(controller: _responseController, minLines: 6, maxLines: 14, decoration: const InputDecoration(labelText: 'AI response / Luau code', hintText: 'Paste the AI response here and review it.', alignLabelWithHint: true, border: OutlineInputBorder())),
       const SizedBox(height: 10),
       OutlinedButton.icon(onPressed: _copyResponse, icon: const Icon(Icons.copy_all), label: const Text('Copy response')),
+      const SizedBox(height: 8),
+      FilledButton.icon(onPressed: _sendResponseToPlugin, icon: const Icon(Icons.send), label: const Text('Send response to plugin')),
       const SizedBox(height: 12),
       const Text('Handoff is user-controlled. This app shares text through the operating system and cannot read another app’s private screen or automatically retrieve its reply. Review generated code before using it.', style: TextStyle(fontSize: 12, color: Colors.white54)),
     ],
