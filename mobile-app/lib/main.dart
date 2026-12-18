@@ -10,6 +10,7 @@ import 'src/skill_library_screen.dart';
 import 'src/studio_lite_workspace_screen.dart';
 import 'src/floating_assistant.dart';
 import 'src/local_plugin_bridge.dart';
+import 'src/plugin_code_screen.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -165,6 +166,7 @@ class _HelperHomeState extends State<HelperHome> {
       const SkillLibraryScreen(),
       const AiHandoffScreen(),
       const StudioLiteBridgeScreen(),
+      const PluginCodeScreen(),
     ];
     return LayoutBuilder(builder: (context, constraints) {
       final wide = constraints.maxWidth >= 760;
@@ -181,6 +183,7 @@ class _HelperHomeState extends State<HelperHome> {
                   NavigationRailDestination(icon: Icon(Icons.auto_awesome_outlined), selectedIcon: Icon(Icons.auto_awesome), label: Text('Skills')),
                   NavigationRailDestination(icon: Icon(Icons.hub_outlined), selectedIcon: Icon(Icons.hub), label: Text('AI Handoff')),
                   NavigationRailDestination(icon: Icon(Icons.extension_outlined), selectedIcon: Icon(Icons.extension), label: Text('Bridge')),
+                  NavigationRailDestination(icon: Icon(Icons.code), selectedIcon: Icon(Icons.code), label: Text('Plugin Code')),
                 ],
               ),
             Expanded(child: Column(children: [
@@ -221,6 +224,7 @@ class _HelperHomeState extends State<HelperHome> {
             NavigationDestination(icon: Icon(Icons.auto_awesome_outlined), selectedIcon: Icon(Icons.auto_awesome), label: 'Skills'),
             NavigationDestination(icon: Icon(Icons.hub_outlined), selectedIcon: Icon(Icons.hub), label: 'AI Handoff'),
             NavigationDestination(icon: Icon(Icons.extension_outlined), selectedIcon: Icon(Icons.extension), label: 'Bridge'),
+            NavigationDestination(icon: Icon(Icons.code), selectedIcon: Icon(Icons.code), label: 'Plugin Code'),
           ],
         ),
       );
