@@ -9,11 +9,13 @@ import 'src/studio_lite_bridge_screen.dart';
 import 'src/skill_library_screen.dart';
 import 'src/studio_lite_workspace_screen.dart';
 import 'src/floating_assistant.dart';
+import 'src/local_plugin_bridge.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final cache = LocalCache();
   await cache.open();
+  try { await LocalPluginBridge.instance.start(); } catch (_) { /* UI reports bridge availability. */ }
   runApp(StudioLiteApp(cache: cache));
 }
 
