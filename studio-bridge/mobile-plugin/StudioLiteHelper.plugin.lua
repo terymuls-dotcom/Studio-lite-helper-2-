@@ -221,7 +221,58 @@ button("Insert as LocalScript", 9).MouseButton1Click:Connect(function()
     s.Parent = playerScripts
     setStatus("LocalScript inserted into StarterPlayerScripts. Review before testing.")
 end)
-button("Clear Code", 10).MouseButton1Click:Connect(function()
+local HttpService = game:GetService("HttpService")
+local BRIDGE_URL = "http://127.0.0.1:8765"
+
+local function bridgeRequest(path, method, body)
+    local options = {
+        Url = BRIDGE_URL .. path,
+        Method = method,
+        Headers = { ["Content-Type"] = "application/json" },
+    }
+    if body then options.Body = HttpService:JSONEncode(body) end
+    local ok, result = pcall(function()
+        return HttpService:RequestAsync(options)
+    end)
+    if not ok then
+        setStatus("Connection failed. Open Studio Lite Helper and allow HTTP requests. " .. tostring(result))
+        return nil
+    end
+    if not result.Success then
+        setStatus("Helper returned HTTP " .. tostring(result.StatusCode))
+        return nil
+    end
+    local decodedOk, decoded = pcall(function()
+        return HttpService:JSONDecode(result.Body)
+    end)
+    if not decodedOk then
+        setStatus("Helper returned an unreadable response.")
+        return nil
+    end
+    return decoded
+end
+
+button("Send task to Helper app", 10).MouseButton1Click:Connect(function()
+    if prompt.Text == "" then setStatus("Describe your task first.") return end
+    local result = bridgeRequest("/plugin/task", "POST", {
+        task = "Generate Roblox Luau for this Studio Lite task. Return code and explain whether it belongs in a Script or LocalScript. Task: " .. prompt.Text
+    })
+    if result and result.accepted then
+        setStatus("Task sent to Helper app. Open AI Handoff, share it to your AI app, then return the response.")
+    end
+end)
+
+button("Get AI response from Helper", 11).MouseButton1Click:Connect(function()
+    local result = bridgeRequest("/plugin/result", "GET")
+    if result and result.ready and result.code then
+        code.Text = result.code
+        setStatus("AI response received. Review it before inserting.")
+    elseif result and result.ready == false then
+        setStatus("No response yet. Import the AI answer in Helper, then tap Send response to plugin.")
+    end
+end)
+
+button("Clear Code", 12).MouseButton1Click:Connect(function()
     code.Text = ""
     setStatus("Code cleared.")
 end)
