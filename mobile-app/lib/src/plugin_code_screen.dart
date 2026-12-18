@@ -2,285 +2,444 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 const String mobileStudioPluginSource = r'''--!strict
--- Studio Lite Helper portable Roblox Studio plugin.
--- Manual AI handoff: paste reviewed Luau into the editor, then insert it explicitly.
+-- Studio Lite Helper: mobile-friendly plugin UI with a manual AI handoff.
+-- The host application's native dock title bar controls moving/resizing the widget.
+-- AI apps are opened by the user; this plugin does not read other apps or bypass permissions.
+
+local HttpService = game:GetService("HttpService")
+local BRIDGE_URL = "http://127.0.0.1:8765"
+local MAX_CODE_LENGTH = 100000
+local HISTORY_LIMIT = 8
+
 local toolbar = plugin:CreateToolbar("Studio Lite Helper")
 local openButton = toolbar:CreateButton("OpenHelper", "Open Studio Lite Helper", "")
 openButton.ClickableWhenViewportHidden = true
 
-local info = DockWidgetPluginGuiInfo.new(Enum.InitialDockState.Float, true, false, 440, 600, 340, 440)
-local widget = plugin:CreateDockWidgetPluginGuiAsync("StudioLiteHelperPortableV1", info)
+local widgetInfo = DockWidgetPluginGuiInfo.new(
+    Enum.InitialDockState.Float,
+    true,
+    false,
+    430,
+    680,
+    300,
+    360
+)
+
+local widget = plugin:CreateDockWidgetPluginGuiAsync(
+    "StudioLiteHelperMobileV2",
+    widgetInfo
+)
 widget.Title = "Studio Lite Helper"
 
+local COLORS = {
+    background = Color3.fromRGB(17, 23, 35),
+    panel = Color3.fromRGB(25, 34, 50),
+    field = Color3.fromRGB(10, 15, 25),
+    accent = Color3.fromRGB(54, 105, 174),
+    accentAlt = Color3.fromRGB(42, 76, 119),
+    text = Color3.fromRGB(235, 241, 250),
+    muted = Color3.fromRGB(163, 178, 199),
+    good = Color3.fromRGB(117, 218, 158),
+    warn = Color3.fromRGB(255, 202, 112),
+    bad = Color3.fromRGB(255, 128, 128),
+}
+
 local root = Instance.new("Frame")
-root.Size = UDim2.fromOffset(380, 540)
-root.Position = UDim2.fromOffset(8, 8)
-root.Active = true
-root.BackgroundColor3 = Color3.fromRGB(20, 27, 40)
+root.Name = "HelperRoot"
+root.Size = UDim2.fromScale(1, 1)
+root.BackgroundColor3 = COLORS.background
 root.BorderSizePixel = 0
 root.Parent = widget
-local padding = Instance.new("UIPadding")
-padding.PaddingTop = UDim.new(0, 12)
-padding.PaddingLeft = UDim.new(0, 12)
-padding.PaddingRight = UDim.new(0, 12)
-padding.PaddingBottom = UDim.new(0, 12)
-padding.Parent = root
-local layout = Instance.new("UIListLayout")
-layout.Padding = UDim.new(0, 8)
-layout.Parent = root
 
-local function label(text, height, order)
+local header = Instance.new("Frame")
+header.Name = "Header"
+header.Size = UDim2.new(1, 0, 0, 46)
+header.BackgroundColor3 = COLORS.panel
+header.BorderSizePixel = 0
+header.Parent = root
+
+local title = Instance.new("TextLabel")
+title.Size = UDim2.new(1, -54, 1, 0)
+title.Position = UDim2.fromOffset(14, 0)
+title.BackgroundTransparency = 1
+title.Font = Enum.Font.GothamBold
+title.Text = "STUDIO LITE HELPER"
+title.TextSize = 15
+title.TextColor3 = COLORS.text
+title.TextXAlignment = Enum.TextXAlignment.Left
+title.Parent = header
+
+local minimizeButton = Instance.new("TextButton")
+minimizeButton.Size = UDim2.fromOffset(42, 34)
+minimizeButton.Position = UDim2.new(1, -48, 0, 6)
+minimizeButton.BackgroundColor3 = COLORS.accentAlt
+minimizeButton.BorderSizePixel = 0
+minimizeButton.Font = Enum.Font.GothamBold
+minimizeButton.Text = "−"
+minimizeButton.TextSize = 22
+minimizeButton.TextColor3 = COLORS.text
+minimizeButton.Parent = header
+
+local scroll = Instance.new("ScrollingFrame")
+scroll.Name = "Content"
+scroll.Position = UDim2.fromOffset(0, 46)
+scroll.Size = UDim2.new(1, 0, 1, -46)
+scroll.BackgroundTransparency = 1
+scroll.BorderSizePixel = 0
+scroll.ScrollBarThickness = 7
+scroll.CanvasSize = UDim2.fromOffset(0, 0)
+scroll.AutomaticCanvasSize = Enum.AutomaticSize.Y
+scroll.ScrollingDirection = Enum.ScrollingDirection.Y
+scroll.Parent = root
+
+local content = Instance.new("Frame")
+content.Name = "ContentLayout"
+content.Size = UDim2.new(1, -20, 0, 0)
+content.Position = UDim2.fromOffset(10, 10)
+content.BackgroundTransparency = 1
+content.AutomaticSize = Enum.AutomaticSize.Y
+content.Parent = scroll
+
+local list = Instance.new("UIListLayout")
+list.Padding = UDim.new(0, 8)
+list.SortOrder = Enum.SortOrder.LayoutOrder
+list.Parent = content
+
+local padding = Instance.new("UIPadding")
+padding.PaddingBottom = UDim.new(0, 14)
+padding.Parent = content
+
+local function makeLabel(text, height, order, color, textSize)
     local item = Instance.new("TextLabel")
     item.Size = UDim2.new(1, 0, 0, height)
     item.LayoutOrder = order
     item.BackgroundTransparency = 1
     item.Font = Enum.Font.Gotham
-    item.TextSize = 12
-    item.TextColor3 = Color3.fromRGB(225, 235, 250)
+    item.TextSize = textSize or 12
+    item.TextColor3 = color or COLORS.text
     item.TextXAlignment = Enum.TextXAlignment.Left
+    item.TextYAlignment = Enum.TextYAlignment.Center
     item.TextWrapped = true
     item.Text = text
-    item.Parent = root
+    item.Parent = content
     return item
 end
-local function button(text, order)
+
+local function makeButton(text, order, color)
     local item = Instance.new("TextButton")
-    item.Size = UDim2.new(1, 0, 0, 34)
+    item.Size = UDim2.new(1, 0, 0, 40)
     item.LayoutOrder = order
-    item.BackgroundColor3 = Color3.fromRGB(48, 85, 140)
+    item.BackgroundColor3 = color or COLORS.accent
     item.BorderSizePixel = 0
+    item.AutoButtonColor = true
     item.Font = Enum.Font.GothamSemibold
-    item.TextSize = 12
-    item.TextColor3 = Color3.new(1, 1, 1)
+    item.TextSize = 13
+    item.TextColor3 = COLORS.text
+    item.TextWrapped = true
     item.Text = text
-    item.Parent = root
+    item.Parent = content
     return item
 end
 
-local title = label("Studio Lite Helper", 28, 1)
-title.Font = Enum.Font.GothamBold
-title.TextSize = 18
-title.BackgroundColor3 = Color3.fromRGB(35, 55, 82)
-title.BackgroundTransparency = 0
-title.Active = true
-title.Selectable = true
-
--- Touch/mouse drag: drag the custom header to reposition the panel
--- inside the plugin host's available widget area.
-local UserInputService = game:GetService("UserInputService")
-local dragging = false
-local dragInput = nil
-local dragStart = nil
-local startPosition = nil
-
-title.InputBegan:Connect(function(input)
-    if input.UserInputType == Enum.UserInputType.MouseButton1
-        or input.UserInputType == Enum.UserInputType.Touch then
-        dragging = true
-        dragStart = input.Position
-        startPosition = root.Position
-        dragInput = input
-        input.Changed:Connect(function()
-            if input.UserInputState == Enum.UserInputState.End then
-                dragging = false
-                dragInput = nil
-            end
-        end)
-    end
-end)
-
-title.InputChanged:Connect(function(input)
-    if input.UserInputType == Enum.UserInputType.MouseMovement
-        or input.UserInputType == Enum.UserInputType.Touch then
-        dragInput = input
-    end
-end)
-
-UserInputService.InputChanged:Connect(function(input)
-    if dragging and dragInput and
-        (input == dragInput or input.UserInputType == Enum.UserInputType.MouseMovement) then
-        local delta = input.Position - dragStart
-        local hostSize = widget.AbsoluteSize
-        local panelSize = root.AbsoluteSize
-        local maxX = math.max(0, hostSize.X - panelSize.X)
-        local maxY = math.max(0, hostSize.Y - panelSize.Y)
-        local x = math.clamp(startPosition.X.Offset + delta.X, 0, maxX)
-        local y = math.clamp(startPosition.Y.Offset + delta.Y, 0, maxY)
-        root.Position = UDim2.fromOffset(x, y)
-    end
-end)
-label("Describe your task, send it to an AI app yourself, then paste the returned Luau below. Review before inserting.", 42, 2)
-
-local prompt = Instance.new("TextBox")
-prompt.Size = UDim2.new(1, 0, 0, 54)
-prompt.LayoutOrder = 3
-prompt.BackgroundColor3 = Color3.fromRGB(10, 15, 24)
-prompt.TextColor3 = Color3.new(1, 1, 1)
-prompt.PlaceholderText = "What do you want to build?"
-prompt.Text = ""
-prompt.ClearTextOnFocus = false
-prompt.TextWrapped = true
-prompt.Font = Enum.Font.Gotham
-prompt.TextSize = 12
-prompt.Parent = root
-
-local code = Instance.new("TextBox")
-code.Size = UDim2.new(1, 0, 1, -270)
-code.LayoutOrder = 4
-code.BackgroundColor3 = Color3.fromRGB(10, 15, 24)
-code.TextColor3 = Color3.fromRGB(190, 220, 255)
-code.PlaceholderText = "Paste AI-generated Luau here..."
-code.Text = ""
-code.ClearTextOnFocus = false
-code.MultiLine = true
-code.TextWrapped = false
-code.Font = Enum.Font.Code
-code.TextSize = 11
-code.TextXAlignment = Enum.TextXAlignment.Left
-code.TextYAlignment = Enum.TextYAlignment.Top
-code.Parent = root
-
-local status = label("Ready. No network connection or API key required.", 32, 5)
-local function setStatus(message) status.Text = message end
-
-local guiCode = [=[local Players = game:GetService("Players")
-local playerGui = Players.LocalPlayer:WaitForChild("PlayerGui")
-local gui = Instance.new("ScreenGui")
-gui.Name = "HelperStarterGui"
-gui.ResetOnSpawn = false
-gui.Parent = playerGui
-local frame = Instance.new("Frame")
-frame.Size = UDim2.fromOffset(300, 180)
-frame.Position = UDim2.new(0.5, -150, 0.5, -90)
-frame.BackgroundColor3 = Color3.fromRGB(28, 35, 50)
-frame.Parent = gui
-local title = Instance.new("TextLabel")
-title.Size = UDim2.new(1, 0, 0, 48)
-title.BackgroundTransparency = 1
-title.Text = "My New GUI"
-title.TextColor3 = Color3.new(1, 1, 1)
-title.TextSize = 20
-title.Parent = frame
-local button = Instance.new("TextButton")
-button.Size = UDim2.new(1, -32, 0, 44)
-button.Position = UDim2.fromOffset(16, 90)
-button.Text = "Click Me"
-button.Parent = frame
-button.Activated:Connect(function() title.Text = "It works!" end)
-]=]
-
-local cityCode = [=[local Workspace = game:GetService("Workspace")
-local old = Workspace:FindFirstChild("HelperCity")
-if old then old:Destroy() end
-local city = Instance.new("Folder")
-city.Name = "HelperCity"
-city.Parent = Workspace
-local function part(name, size, position, color, material)
-    local p = Instance.new("Part")
-    p.Name = name
-    p.Size = size
-    p.Position = position
-    p.Anchored = true
-    p.Color = color
-    p.Material = material or Enum.Material.Concrete
-    p.Parent = city
+local function makeTextBox(placeholder, height, order, multiLine)
+    local box = Instance.new("TextBox")
+    box.Size = UDim2.new(1, 0, 0, height)
+    box.LayoutOrder = order
+    box.BackgroundColor3 = COLORS.field
+    box.BorderSizePixel = 0
+    box.ClearTextOnFocus = false
+    box.Font = Enum.Font.Code
+    box.TextSize = 13
+    box.TextColor3 = COLORS.text
+    box.PlaceholderColor3 = COLORS.muted
+    box.PlaceholderText = placeholder
+    box.Text = ""
+    box.TextWrapped = not multiLine
+    box.MultiLine = multiLine == true
+    box.TextXAlignment = Enum.TextXAlignment.Left
+    box.TextYAlignment = multiLine and Enum.TextYAlignment.Top or Enum.TextYAlignment.Center
+    box.Parent = content
+    return box
 end
-part("GrassBase", Vector3.new(220, 2, 220), Vector3.new(0, -1, 0), Color3.fromRGB(90, 145, 85), Enum.Material.Grass)
-part("MainRoad", Vector3.new(22, 0.3, 220), Vector3.new(0, 0.15, 0), Color3.fromRGB(45, 48, 55), Enum.Material.Asphalt)
-part("CrossRoad", Vector3.new(220, 0.3, 18), Vector3.new(0, 0.16, 0), Color3.fromRGB(45, 48, 55), Enum.Material.Asphalt)
-part("TowerA", Vector3.new(24, 58, 24), Vector3.new(-42, 29, -42), Color3.fromRGB(75, 145, 190))
-part("TowerB", Vector3.new(28, 42, 25), Vector3.new(43, 21, -45), Color3.fromRGB(185, 195, 210))
-part("Mall", Vector3.new(55, 18, 32), Vector3.new(-48, 9, 48), Color3.fromRGB(205, 170, 115))
-part("Hotel", Vector3.new(25, 34, 25), Vector3.new(48, 17, 48), Color3.fromRGB(175, 125, 105))
-print("HelperCity created.")
-]=]
 
-button("Generate Starter GUI LocalScript", 6).MouseButton1Click:Connect(function()
-    code.Text = guiCode
-    setStatus("Starter GUI generated. Insert it as a LocalScript.")
+local function makeDivider(order)
+    local line = Instance.new("Frame")
+    line.Size = UDim2.new(1, 0, 0, 1)
+    line.LayoutOrder = order
+    line.BackgroundColor3 = Color3.fromRGB(55, 69, 91)
+    line.BorderSizePixel = 0
+    line.Parent = content
+end
+
+local minimized = false
+minimizeButton.MouseButton1Click:Connect(function()
+    minimized = not minimized
+    scroll.Visible = not minimized
+    minimizeButton.Text = minimized and "+" or "−"
+    root.BackgroundTransparency = 0
 end)
-button("Generate City Builder Script", 7).MouseButton1Click:Connect(function()
-    code.Text = cityCode
-    setStatus("City builder generated. Insert as a Script, then run your place.")
-end)
-button("Insert as Script", 8).MouseButton1Click:Connect(function()
-    if code.Text == "" then setStatus("Paste or generate code first.") return end
-    local s = Instance.new("Script")
-    s.Name = "HelperGeneratedScript"
-    s.Source = code.Text
-    s.Parent = game:GetService("ServerScriptService")
-    setStatus("Script inserted into ServerScriptService. Review before running.")
-end)
-button("Insert as LocalScript", 9).MouseButton1Click:Connect(function()
-    if code.Text == "" then setStatus("Paste or generate code first.") return end
-    local playerScripts = game:GetService("StarterPlayer"):FindFirstChild("StarterPlayerScripts")
-    if not playerScripts then
-        playerScripts = Instance.new("StarterPlayerScripts")
-        playerScripts.Parent = game:GetService("StarterPlayer")
+
+local status = makeLabel("Status: Ready. Open the Helper app to use the bridge.", 38, 1, COLORS.muted)
+status.BackgroundColor3 = COLORS.panel
+status.BackgroundTransparency = 0
+
+local function setStatus(message, color)
+    status.Text = "Status: " .. message
+    status.TextColor3 = color or COLORS.muted
+end
+
+makeLabel("1. DESCRIBE YOUR BUILD", 22, 2, COLORS.warn, 12)
+local prompt = makeTextBox("Describe the Roblox feature, UI, map, or script you want.", 76, 3, true)
+
+makeLabel("2. SEND TO YOUR HELPER APP", 22, 4, COLORS.warn, 12)
+makeButton("Check Helper connection", 5, COLORS.accentAlt)
+local sendTaskButton = makeButton("Send task to Helper app", 6)
+
+makeDivider(7)
+makeLabel("3. REVIEW AI-GENERATED LUAU", 22, 8, COLORS.warn, 12)
+local code = makeTextBox("Paste the AI-generated Luau here, or retrieve it from Helper.", 250, 9, true)
+code.TextYAlignment = Enum.TextYAlignment.Top
+
+local modeLabel = makeLabel("Insert destination", 22, 10, COLORS.muted, 12)
+local modeButtons = Instance.new("Frame")
+modeButtons.Size = UDim2.new(1, 0, 0, 40)
+modeButtons.LayoutOrder = 11
+modeButtons.BackgroundTransparency = 1
+modeButtons.Parent = content
+
+local modeLayout = Instance.new("UIListLayout")
+modeLayout.FillDirection = Enum.FillDirection.Horizontal
+modeLayout.Padding = UDim.new(0, 6)
+modeLayout.SortOrder = Enum.SortOrder.LayoutOrder
+modeLayout.Parent = modeButtons
+
+local selectedMode = "Script"
+local modeControls = {}
+
+local function setMode(mode)
+    selectedMode = mode
+    for name, control in pairs(modeControls) do
+        control.BackgroundColor3 = name == mode and COLORS.accent or COLORS.accentAlt
     end
-    local s = Instance.new("LocalScript")
-    s.Name = "HelperGeneratedLocalScript"
-    s.Source = code.Text
-    s.Parent = playerScripts
-    setStatus("LocalScript inserted into StarterPlayerScripts. Review before testing.")
-end)
-local HttpService = game:GetService("HttpService")
-local BRIDGE_URL = "http://127.0.0.1:8765"
+    modeLabel.Text = "Insert destination: " .. mode
+end
+
+for index, mode in ipairs({"Script", "LocalScript", "ModuleScript"}) do
+    local control = Instance.new("TextButton")
+    control.Size = UDim2.new(1 / 3, -5, 1, 0)
+    control.LayoutOrder = index
+    control.BackgroundColor3 = COLORS.accentAlt
+    control.BorderSizePixel = 0
+    control.Font = Enum.Font.GothamSemibold
+    control.TextSize = 11
+    control.TextColor3 = COLORS.text
+    control.Text = mode
+    control.Parent = modeButtons
+    modeControls[mode] = control
+    control.MouseButton1Click:Connect(function()
+        setMode(mode)
+    end)
+end
+setMode("Script")
+
+local validation = makeLabel("Code check: Waiting for code.", 38, 12, COLORS.muted)
+local historyLabel = makeLabel("Recent tasks: none", 52, 13, COLORS.muted)
+local history = {}
+
+local function addHistory(taskText)
+    table.insert(history, 1, string.sub(taskText, 1, 110))
+    while #history > HISTORY_LIMIT do
+        table.remove(history)
+    end
+    historyLabel.Text = "Recent tasks:\n• " .. table.concat(history, "\n• ")
+end
+
+local function validateCode()
+    local source = code.Text
+    if source == "" then
+        validation.Text = "Code check: Paste or retrieve code first."
+        validation.TextColor3 = COLORS.warn
+        return false
+    end
+    if #source > MAX_CODE_LENGTH then
+        validation.Text = "Code check: Too large. Maximum is 100,000 characters."
+        validation.TextColor3 = COLORS.bad
+        return false
+    end
+    if not string.find(source, "%S") then
+        validation.Text = "Code check: The editor is empty."
+        validation.TextColor3 = COLORS.warn
+        return false
+    end
+
+    local warnings = {}
+    if string.find(source, "YOUR_") then
+        table.insert(warnings, "contains placeholder text")
+    end
+    if string.find(source, "TODO") then
+        table.insert(warnings, "contains TODO markers")
+    end
+    if string.find(source, "loadstring%s*%(") then
+        table.insert(warnings, "uses loadstring; inspect carefully")
+    end
+
+    if #warnings > 0 then
+        validation.Text = "Code check: Review required: " .. table.concat(warnings, "; ")
+        validation.TextColor3 = COLORS.warn
+    else
+        validation.Text = "Code check: Basic checks passed. This does not prove the code is safe or error-free."
+        validation.TextColor3 = COLORS.good
+    end
+    return true
+end
 
 local function bridgeRequest(path, method, body)
     local options = {
         Url = BRIDGE_URL .. path,
         Method = method,
-        Headers = { ["Content-Type"] = "application/json" },
+        Headers = {["Content-Type"] = "application/json"},
     }
-    if body then options.Body = HttpService:JSONEncode(body) end
-    local ok, result = pcall(function()
+
+    if body ~= nil then
+        options.Body = HttpService:JSONEncode(body)
+    end
+
+    local ok, response = pcall(function()
         return HttpService:RequestAsync(options)
     end)
+
     if not ok then
-        setStatus("Connection failed. Open Studio Lite Helper and allow HTTP requests. " .. tostring(result))
+        setStatus(
+            "Connection failed. Confirm the Helper app is open and HTTP requests are allowed. "
+            .. tostring(response),
+            COLORS.bad
+        )
         return nil
     end
-    if not result.Success then
-        setStatus("Helper returned HTTP " .. tostring(result.StatusCode))
+
+    if not response.Success then
+        setStatus("Bridge returned HTTP " .. tostring(response.StatusCode), COLORS.bad)
         return nil
     end
+
     local decodedOk, decoded = pcall(function()
-        return HttpService:JSONDecode(result.Body)
+        return HttpService:JSONDecode(response.Body)
     end)
-    if not decodedOk then
-        setStatus("Helper returned an unreadable response.")
+
+    if not decodedOk or type(decoded) ~= "table" then
+        setStatus("Bridge response was not valid JSON.", COLORS.bad)
         return nil
     end
+
     return decoded
 end
 
-button("Send task to Helper app", 10).MouseButton1Click:Connect(function()
-    if prompt.Text == "" then setStatus("Describe your task first.") return end
+local connectionButton = content:FindFirstChildWhichIsA("TextButton")
+if connectionButton then
+    connectionButton.MouseButton1Click:Connect(function()
+        local result = bridgeRequest("/health", "GET")
+        if result and result.ok then
+            setStatus("Connected to Studio Lite Helper.", COLORS.good)
+        elseif result then
+            setStatus("Unexpected health response.", COLORS.warn)
+        end
+    end)
+end
+
+sendTaskButton.MouseButton1Click:Connect(function()
+    local taskText = string.gsub(prompt.Text, "^%s*(.-)%s*$", "%1")
+    if taskText == "" then
+        setStatus("Describe your task before sending it.", COLORS.warn)
+        return
+    end
+    if #taskText > 12000 then
+        setStatus("Task is too long. Keep it under 12,000 characters.", COLORS.warn)
+        return
+    end
+
     local result = bridgeRequest("/plugin/task", "POST", {
-        task = "Generate Roblox Luau for this Studio Lite task. Return code and explain whether it belongs in a Script or LocalScript. Task: " .. prompt.Text
+        task = "Generate Roblox Luau for this task. Return code and state whether it belongs in a Script, LocalScript, or ModuleScript. Explain setup requirements. Task: " .. taskText
     })
+
     if result and result.accepted then
-        setStatus("Task sent to Helper app. Open AI Handoff, share it to your AI app, then return the response.")
+        addHistory(taskText)
+        setStatus("Task delivered. In Helper, send it to your chosen AI app, then import the answer.", COLORS.good)
     end
 end)
 
-button("Get AI response from Helper", 11).MouseButton1Click:Connect(function()
+makeButton("Get AI response from Helper", 14, COLORS.accentAlt).MouseButton1Click:Connect(function()
     local result = bridgeRequest("/plugin/result", "GET")
-    if result and result.ready and result.code then
+    if result and result.ready and type(result.code) == "string" then
         code.Text = result.code
-        setStatus("AI response received. Review it before inserting.")
+        validateCode()
+        setStatus("Response received. Review it before inserting.", COLORS.good)
     elseif result and result.ready == false then
-        setStatus("No response yet. Import the AI answer in Helper, then tap Send response to plugin.")
+        setStatus("No response queued. Import the AI answer in Helper, then send it to the plugin.", COLORS.warn)
     end
 end)
 
-button("Clear Code", 12).MouseButton1Click:Connect(function()
-    code.Text = ""
-    setStatus("Code cleared.")
+makeButton("Check code", 15, COLORS.accentAlt).MouseButton1Click:Connect(function()
+    validateCode()
 end)
-openButton.Click:Connect(function() widget.Enabled = not widget.Enabled end)
-''';
+
+makeButton("Insert reviewed code", 16).MouseButton1Click:Connect(function()
+    if not validateCode() then
+        return
+    end
+
+    local source = code.Text
+    local ok, message = pcall(function()
+        local target
+        local instance
+
+        if selectedMode == "Script" then
+            target = game:GetService("ServerScriptService")
+            instance = Instance.new("Script")
+        elseif selectedMode == "LocalScript" then
+            local starterPlayer = game:GetService("StarterPlayer")
+            target = starterPlayer:FindFirstChild("StarterPlayerScripts")
+            if not target then
+                target = Instance.new("StarterPlayerScripts")
+                target.Parent = starterPlayer
+            end
+            instance = Instance.new("LocalScript")
+        else
+            target = game:GetService("ReplicatedStorage")
+            instance = Instance.new("ModuleScript")
+        end
+
+        instance.Name = "HelperGenerated" .. selectedMode
+        instance.Source = source
+        instance.Parent = target
+    end)
+
+    if ok then
+        setStatus("Inserted " .. selectedMode .. ". Review it in Explorer before running.", COLORS.good)
+    else
+        setStatus("Insert failed: " .. tostring(message), COLORS.bad)
+    end
+end)
+
+makeButton("Clear editor", 17, COLORS.accentAlt).MouseButton1Click:Connect(function()
+    code.Text = ""
+    validateCode()
+    setStatus("Editor cleared.")
+end)
+
+makeLabel(
+    "Compatibility note: This plugin uses Roblox Studio plugin APIs and HttpService loopback requests. Mobile Studio may not support every API or localhost request. A failed connection is not proof that the Helper app is broken.",
+    70,
+    18,
+    COLORS.muted,
+    11
+)
+
+openButton.Click:Connect(function()
+    widget.Enabled = not widget.Enabled
+end)
+
+setStatus("Ready. Use the host's dock title bar to move the plugin. The − button hides the content.", COLORS.good)
+
 
 class PluginCodeScreen extends StatelessWidget {
   const PluginCodeScreen({super.key});
