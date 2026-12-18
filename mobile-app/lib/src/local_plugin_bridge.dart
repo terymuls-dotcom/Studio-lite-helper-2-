@@ -18,7 +18,7 @@ class LocalPluginBridge {
   Future<void> start() async {
     if (_server != null) return;
     try {
-      _server = await HttpServer.bind(InternetAddress.anyIPv4, 8765, shared: true);
+      _server = await HttpServer.bind(InternetAddress.loopbackIPv4, 8765, shared: true);
       _server!.listen(_handle, onError: (_) {});
     } catch (_) {
       _server = null;
