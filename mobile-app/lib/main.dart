@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:flutter_overlay_window/flutter_overlay_window.dart';
 
 import 'src/local_cache.dart';
 import 'src/ai_handoff_screen.dart';
@@ -62,6 +65,29 @@ class HelperHome extends StatefulWidget {
 
 class _HelperHomeState extends State<HelperHome> {
   int _selectedIndex = 0;
+  StreamSubscription<dynamic>? _overlaySubscription;
+
+  @override
+  void initState() {
+    super.initState();
+    _overlaySubscription = FlutterOverlayWindow.overlayListener.listen((message) {
+      if (!mounted || message is! Map) return;
+      final action = message['action'];
+      if (action == 'open_ai_handoff') {
+        setState(() => _selectedIndex = 2);
+      } else if (action == 'open_bridge') {
+        setState(() => _selectedIndex = 3);
+      } else if (action == 'open_workspace') {
+        setState(() => _selectedIndex = 0);
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _overlaySubscription?.cancel();
+    super.dispose();
+  }
 
   Future<void> _showFloatingAssistantControls() async {
     await showModalBottomSheet<void>(
@@ -79,14 +105,14 @@ class _HelperHomeState extends State<HelperHome> {
                   style: TextStyle(fontSize: 19, fontWeight: FontWeight.w800)),
               const SizedBox(height: 8),
               const Text(
-                'Show a small, draggable Studio Lite Helper shortcut over other apps. Android will ask you to grant this permission in Settings.',
+                'Use quick AI sharing and bridge-package copying from a draggable shortcut over other apps.',
                 style: TextStyle(color: Colors.white70),
               ),
               const SizedBox(height: 16),
               FilledButton.icon(
                 onPressed: () async {
                   final granted = await FloatingAssistantOverlayController.requestPermission();
-                  if (!sheetContext.mounted) return;
+                  if (!mounted || !sheetContext.mounted) return;
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(content: Text(granted ? 'Overlay permission granted.' : 'Overlay permission was not granted.')),
                   );
@@ -120,7 +146,7 @@ class _HelperHomeState extends State<HelperHome> {
                 label: const Text('Stop floating assistant'),
               ),
               const Text(
-                'The floating shortcut does not read other apps or control Roblox. You choose when to open it and what to copy.',
+                'The overlay only shares text you choose and copies a validated starter package. It does not read other apps or control Roblox.',
                 style: TextStyle(fontSize: 12, color: Colors.white54),
               ),
             ],
