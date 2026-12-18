@@ -128,7 +128,7 @@ class _HelperHomeState extends State<HelperHome> {
                   final granted = await FloatingAssistantOverlayController.hasPermission();
                   if (!granted) {
                     if (!sheetContext.mounted) return;
-                    ScaffoldMessenger.of(context).showSnackBar(
+                    ScaffoldMessenger.of(sheetContext).showSnackBar(
                       const SnackBar(content: Text('Grant overlay permission first.')),
                     );
                     return;
