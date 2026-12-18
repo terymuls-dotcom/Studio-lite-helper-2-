@@ -13,6 +13,7 @@ This folder contains a standalone Roblox Studio plugin source file:
 - A starter ScreenGui LocalScript template.
 - A starter city builder Script template.
 - Explicit buttons to insert reviewed code as a Script or LocalScript.
+- Local HTTP handoff buttons to send tasks to Studio Lite Helper and retrieve the reviewed AI response.
 
 ## Installation
 
@@ -29,7 +30,9 @@ If Mobile Studio requires a packaged plugin file rather than Lua source, this re
 
 The plugin uses standard Roblox Studio APIs: `Plugin:CreateToolbar()` and `Plugin:CreateDockWidgetPluginGuiAsync()`. A mobile editor may implement only a subset of the Studio plugin API. Verify that its plugin system supports toolbar buttons, dock widgets, and editing `LuaSourceContainer.Source`.
 
-This prototype does not make network requests and does not automatically connect to an AI provider. Its current handoff is manual: prepare a task, send it to an AI app, paste the returned Luau into the output editor, review it, and explicitly insert it.
+The plugin now attempts to connect to the Studio Lite Helper Android app at `http://127.0.0.1:8765`. Keep Helper open on the same device. Tap **Send task to Helper app**, then use the AI Handoff tab to share the task to an installed AI app. Copy the AI reply, import it into Helper, and tap **Send response to plugin**. Back in Mobile Studio, tap **Get AI response from Helper**. Review the code and explicitly insert it.
+
+The app hosts a loopback-only HTTP listener on port 8765. The plugin uses `HttpService:RequestAsync`, so Mobile Studio must permit HTTP requests to localhost. If the editor blocks localhost requests or requires HTTP to be enabled in its settings, the bridge will report a connection error. This is a same-device local bridge, not an internet service.
 
 ## Safety
 
