@@ -1,0 +1,177 @@
+--!strict
+-- Studio Lite Helper portable Roblox Studio plugin.
+-- Manual AI handoff: paste reviewed Luau into the editor, then insert it explicitly.
+local toolbar = plugin:CreateToolbar("Studio Lite Helper")
+local openButton = toolbar:CreateButton("OpenHelper", "Open Studio Lite Helper", "")
+openButton.ClickableWhenViewportHidden = true
+
+local info = DockWidgetPluginGuiInfo.new(Enum.InitialDockState.Right, false, false, 380, 540, 300, 360)
+local widget = plugin:CreateDockWidgetPluginGuiAsync("StudioLiteHelperPortableV1", info)
+widget.Title = "Studio Lite Helper"
+
+local root = Instance.new("Frame")
+root.Size = UDim2.fromScale(1, 1)
+root.BackgroundColor3 = Color3.fromRGB(20, 27, 40)
+root.BorderSizePixel = 0
+root.Parent = widget
+local padding = Instance.new("UIPadding")
+padding.PaddingTop = UDim.new(0, 12)
+padding.PaddingLeft = UDim.new(0, 12)
+padding.PaddingRight = UDim.new(0, 12)
+padding.PaddingBottom = UDim.new(0, 12)
+padding.Parent = root
+local layout = Instance.new("UIListLayout")
+layout.Padding = UDim.new(0, 8)
+layout.Parent = root
+
+local function label(text, height, order)
+    local item = Instance.new("TextLabel")
+    item.Size = UDim2.new(1, 0, 0, height)
+    item.LayoutOrder = order
+    item.BackgroundTransparency = 1
+    item.Font = Enum.Font.Gotham
+    item.TextSize = 12
+    item.TextColor3 = Color3.fromRGB(225, 235, 250)
+    item.TextXAlignment = Enum.TextXAlignment.Left
+    item.TextWrapped = true
+    item.Text = text
+    item.Parent = root
+    return item
+end
+local function button(text, order)
+    local item = Instance.new("TextButton")
+    item.Size = UDim2.new(1, 0, 0, 34)
+    item.LayoutOrder = order
+    item.BackgroundColor3 = Color3.fromRGB(48, 85, 140)
+    item.BorderSizePixel = 0
+    item.Font = Enum.Font.GothamSemibold
+    item.TextSize = 12
+    item.TextColor3 = Color3.new(1, 1, 1)
+    item.Text = text
+    item.Parent = root
+    return item
+end
+
+local title = label("Studio Lite Helper", 28, 1)
+title.Font = Enum.Font.GothamBold
+title.TextSize = 18
+label("Describe your task, send it to an AI app yourself, then paste the returned Luau below. Review before inserting.", 42, 2)
+
+local prompt = Instance.new("TextBox")
+prompt.Size = UDim2.new(1, 0, 0, 54)
+prompt.LayoutOrder = 3
+prompt.BackgroundColor3 = Color3.fromRGB(10, 15, 24)
+prompt.TextColor3 = Color3.new(1, 1, 1)
+prompt.PlaceholderText = "What do you want to build?"
+prompt.Text = ""
+prompt.ClearTextOnFocus = false
+prompt.TextWrapped = true
+prompt.Font = Enum.Font.Gotham
+prompt.TextSize = 12
+prompt.Parent = root
+
+local code = Instance.new("TextBox")
+code.Size = UDim2.new(1, 0, 1, -270)
+code.LayoutOrder = 4
+code.BackgroundColor3 = Color3.fromRGB(10, 15, 24)
+code.TextColor3 = Color3.fromRGB(190, 220, 255)
+code.PlaceholderText = "Paste AI-generated Luau here..."
+code.Text = ""
+code.ClearTextOnFocus = false
+code.MultiLine = true
+code.TextWrapped = false
+code.Font = Enum.Font.Code
+code.TextSize = 11
+code.TextXAlignment = Enum.TextXAlignment.Left
+code.TextYAlignment = Enum.TextYAlignment.Top
+code.Parent = root
+
+local status = label("Ready. No network connection or API key required.", 32, 5)
+local function setStatus(message) status.Text = message end
+
+local guiCode = [=[local Players = game:GetService("Players")
+local playerGui = Players.LocalPlayer:WaitForChild("PlayerGui")
+local gui = Instance.new("ScreenGui")
+gui.Name = "HelperStarterGui"
+gui.ResetOnSpawn = false
+gui.Parent = playerGui
+local frame = Instance.new("Frame")
+frame.Size = UDim2.fromOffset(300, 180)
+frame.Position = UDim2.new(0.5, -150, 0.5, -90)
+frame.BackgroundColor3 = Color3.fromRGB(28, 35, 50)
+frame.Parent = gui
+local title = Instance.new("TextLabel")
+title.Size = UDim2.new(1, 0, 0, 48)
+title.BackgroundTransparency = 1
+title.Text = "My New GUI"
+title.TextColor3 = Color3.new(1, 1, 1)
+title.TextSize = 20
+title.Parent = frame
+local button = Instance.new("TextButton")
+button.Size = UDim2.new(1, -32, 0, 44)
+button.Position = UDim2.fromOffset(16, 90)
+button.Text = "Click Me"
+button.Parent = frame
+button.Activated:Connect(function() title.Text = "It works!" end)
+]=]
+
+local cityCode = [=[local Workspace = game:GetService("Workspace")
+local old = Workspace:FindFirstChild("HelperCity")
+if old then old:Destroy() end
+local city = Instance.new("Folder")
+city.Name = "HelperCity"
+city.Parent = Workspace
+local function part(name, size, position, color, material)
+    local p = Instance.new("Part")
+    p.Name = name
+    p.Size = size
+    p.Position = position
+    p.Anchored = true
+    p.Color = color
+    p.Material = material or Enum.Material.Concrete
+    p.Parent = city
+end
+part("GrassBase", Vector3.new(220, 2, 220), Vector3.new(0, -1, 0), Color3.fromRGB(90, 145, 85), Enum.Material.Grass)
+part("MainRoad", Vector3.new(22, 0.3, 220), Vector3.new(0, 0.15, 0), Color3.fromRGB(45, 48, 55), Enum.Material.Asphalt)
+part("CrossRoad", Vector3.new(220, 0.3, 18), Vector3.new(0, 0.16, 0), Color3.fromRGB(45, 48, 55), Enum.Material.Asphalt)
+part("TowerA", Vector3.new(24, 58, 24), Vector3.new(-42, 29, -42), Color3.fromRGB(75, 145, 190))
+part("TowerB", Vector3.new(28, 42, 25), Vector3.new(43, 21, -45), Color3.fromRGB(185, 195, 210))
+part("Mall", Vector3.new(55, 18, 32), Vector3.new(-48, 9, 48), Color3.fromRGB(205, 170, 115))
+part("Hotel", Vector3.new(25, 34, 25), Vector3.new(48, 17, 48), Color3.fromRGB(175, 125, 105))
+print("HelperCity created.")
+]=]
+
+button("Generate Starter GUI LocalScript", 6).MouseButton1Click:Connect(function()
+    code.Text = guiCode
+    setStatus("Starter GUI generated. Insert it as a LocalScript.")
+end)
+button("Generate City Builder Script", 7).MouseButton1Click:Connect(function()
+    code.Text = cityCode
+    setStatus("City builder generated. Insert as a Script, then run your place.")
+end)
+button("Insert as Script", 8).MouseButton1Click:Connect(function()
+    if code.Text == "" then setStatus("Paste or generate code first.") return end
+    local s = Instance.new("Script")
+    s.Name = "HelperGeneratedScript"
+    s.Source = code.Text
+    s.Parent = game:GetService("ServerScriptService")
+    setStatus("Script inserted into ServerScriptService. Review before running.")
+end)
+button("Insert as LocalScript", 9).MouseButton1Click:Connect(function()
+    if code.Text == "" then setStatus("Paste or generate code first.") return end
+    local playerScripts = game:GetService("StarterPlayer"):FindFirstChild("StarterPlayerScripts")
+    if not playerScripts then
+        playerScripts = Instance.new("StarterPlayerScripts")
+        playerScripts.Parent = game:GetService("StarterPlayer")
+    end
+    local s = Instance.new("LocalScript")
+    s.Name = "HelperGeneratedLocalScript"
+    s.Source = code.Text
+    s.Parent = playerScripts
+    setStatus("LocalScript inserted into StarterPlayerScripts. Review before testing.")
+end)
+button("Clear Code", 10).MouseButton1Click:Connect(function()
+    code.Text = ""
+    setStatus("Code cleared.")
+end)
+openButton.Click:Connect(function() widget.Enabled = not widget.Enabled end)
