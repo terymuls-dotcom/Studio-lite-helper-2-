@@ -13,6 +13,7 @@ tree = ET.parse(manifest)
 root = tree.getroot()
 
 permissions = {
+    "android.permission.INTERNET",
     "android.permission.SYSTEM_ALERT_WINDOW",
     "android.permission.FOREGROUND_SERVICE",
     "android.permission.FOREGROUND_SERVICE_SPECIAL_USE",
