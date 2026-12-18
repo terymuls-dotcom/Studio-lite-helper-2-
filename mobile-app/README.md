@@ -14,6 +14,10 @@ Studio Lite runs inside Roblox. The experience does not provide this helper with
 
 The helper does not automate taps inside Roblox, inject code, inspect another app's private memory, intercept Roblox traffic, or request Roblox passwords, cookies or session tokens.
 
+## Mobile Studio plugin connection
+
+The Android app starts a loopback-only HTTP bridge on `127.0.0.1:8765`. The companion plugin can POST a task to `/plugin/task` and poll `/plugin/result` for the returned code. In the app, the task appears in AI Handoff. The user shares it to an installed AI app, copies the answer back, imports it, and presses **Send response to plugin**. The plugin then retrieves the response. This creates a plugin-to-app connection while keeping AI app handoff user-controlled. Mobile Studio must allow `HttpService:RequestAsync` to localhost. This integration is Android-only for now and has not yet been verified on a physical device.
+
 ## Mobile features
 
 - Local Luau editor with Script, LocalScript and ModuleScript starter templates.
@@ -36,7 +40,7 @@ The AI Handoff tab uses the Android/iOS system share sheet to send a prepared pr
 
 ## Studio Lite bridge prototype
 
-The Bridge tab currently exports a validated `create_part` operation as JSON. Copy it into the in-game bridge LocalScript panel. The LocalScript validates the whole package before creating parts in the running session. This is a manual clipboard handoff, not live communication; runtime-created parts are not saved back into the editable place automatically.
+The Bridge tab currently exports a validated `create_part` operation as JSON. Copy it into the in-game bridge LocalScript panel. The LocalScript validates the whole package before creating parts in the running session. The in-game bridge remains a manual clipboard handoff; runtime-created parts are not saved back into the editable place automatically.
 
 ## What is not supported
 
